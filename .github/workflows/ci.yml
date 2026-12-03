@@ -20,6 +20,12 @@ jobs:
           cache: pip
       - name: Install core dependencies
         run: pip install -r requirements.txt
+      - name: Validate corpus and register
+        run: |
+          python scripts/validate_protocols.py
+          python scripts/validate_register.py data/sample_register.csv
+      - name: Compile packages
+        run: python -m compileall -q src app scripts tests
       - name: Run tests
         run: python -m pytest -q
       - name: Build demo index
@@ -28,3 +34,16 @@ jobs:
         run: python -m app.cli_or_ui bench --db arogya.db --iterations 20 --assert
       - name: Local acceptance harness
         run: python scripts/evaluate_local.py --db arogya.db --iterations 10
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install package
+        run: pip install -e .
+      - name: Console script
+        run: arogya --help

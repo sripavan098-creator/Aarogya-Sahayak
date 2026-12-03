@@ -162,3 +162,10 @@ Ask about weight gain, appetite and illness in the past month. Press the swellin
 Blood in the stool, or bloody diarrhoea, needs assessment at the PHC. Refer the child the same day. Do not give an antibiotic yourself.
 
 Ask about the number of stools, mucus, fever and vomiting. Start oral rehydration solution if the child can drink. If the child is drowsy, has sunken eyes or cannot drink, treat it as severe dehydration and call 108.
+
+
+## DS-3.9 Severe acute malnutrition
+
+Assess every child for visible severe wasting, oedema of both feet, poor appetite and lethargy. A child with any of these has severe acute malnutrition and needs referral to the Nutrition Rehabilitation Centre or the PHC today.
+
+Do not give routine food or fluids by mouth if the child is unconscious or unable to swallow. Keep the child warm, check for low blood sugar and low body temperature, and arrange transport. Record weight, mid-upper arm circumference and the presence of oedema in the child's card.

@@ -11,9 +11,10 @@ memory. Priority tiers follow the HC-05 brief:
 from __future__ import annotations
 
 import csv
+import json
 import sqlite3
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -51,12 +52,17 @@ CREATE INDEX IF NOT EXISTS idx_members_ncd ON members(next_ncd_date);
 CREATE TABLE IF NOT EXISTS register_meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
-REQUIRED_COLUMNS = {
-    "household_id", "head_name", "village", "phone", "asha_id", "member_id", "name",
-    "dob", "sex", "pregnant", "edd", "anc_visits_done", "risk_flags", "conditions",
-    "next_anc_date", "pnc_due_date", "next_immunization_date", "immunization_due",
-    "next_ncd_date", "ncd_condition",
-}
+DEFAULT_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "config" / "register_schema.json"
+FALLBACK_REQUIRED = {"household_id", "member_id", "name", "dob", "sex"}
+CANONICAL_FIELDS = [
+    "anchor_date", "household_id", "head_name", "village", "phone", "asha_id",
+    "member_id", "name", "dob", "sex", "pregnant", "edd", "anc_visits_done",
+    "risk_flags", "conditions", "next_anc_date", "pnc_due_date",
+    "next_immunization_date", "immunization_due", "next_ncd_date", "ncd_condition",
+]
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%d.%m.%Y")
+PREGNANT_TRUE = {"1", "true", "yes", "y", "pregnant", "haan", "ha", "p"}
+PREGNANT_FALSE = {"0", "false", "no", "n", "not pregnant", "", "np"}
 
 
 @dataclass(frozen=True)
@@ -99,66 +105,221 @@ def init_register_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
 
 
+def _normalise_header(value: str) -> str:
+    return value.strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def _load_schema(schema_path: str | Path | None = None) -> dict[str, Any]:
+    path = Path(schema_path) if schema_path else DEFAULT_SCHEMA_PATH
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"required": sorted(FALLBACK_REQUIRED), "aliases": {}}
+
+
+def _resolve_columns(headers: list[str], schema: dict[str, Any]) -> tuple[dict[str, str], list[str]]:
+    normalised = {_normalise_header(header): header for header in headers if header}
+    aliases = schema.get("aliases", {})
+    resolved: dict[str, str] = {}
+    for canonical in CANONICAL_FIELDS:
+        candidates = [canonical, *aliases.get(canonical, [])]
+        for candidate in candidates:
+            header = normalised.get(_normalise_header(candidate))
+            if header:
+                resolved[canonical] = header
+                break
+    required = schema.get("required") or sorted(FALLBACK_REQUIRED)
+    missing = [field for field in required if field not in resolved]
+    return resolved, missing
+
+
+def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        headers = list(reader.fieldnames or [])
+        rows = list(reader)
+    return headers, rows
+
+
+def _value(row: dict[str, str], resolved: dict[str, str], key: str, default: str = "") -> str:
+    header = resolved.get(key)
+    if not header:
+        return default
+    value = row.get(header)
+    return default if value is None else str(value).strip()
+
+
 def _date(value: str | None) -> str | None:
     if value is None:
         return None
-    value = value.strip()
+    value = str(value).strip()
     if not value:
         return None
-    date.fromisoformat(value)
-    return value
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        pass
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(value, fmt).date().isoformat()
+        except ValueError:
+            continue
+    raise ValueError(f"invalid date: {value!r}")
 
 
 def _int(value: str | None) -> int | None:
     if value is None or not str(value).strip():
         return None
-    return int(value)
+    return int(float(str(value).strip()))
 
 
-def load_register_csv(conn: sqlite3.Connection, csv_path: str | Path, replace: bool = True) -> dict[str, int]:
+def _pregnant(value: str | None) -> int:
+    token = (value or "").strip().lower()
+    if token in PREGNANT_TRUE:
+        return 1
+    if token in PREGNANT_FALSE:
+        return 0
+    raise ValueError(f"invalid pregnant value: {value!r}")
+
+
+def _sex(value: str | None) -> str:
+    token = (value or "").strip()
+    lowered = token.lower()
+    if lowered in {"m", "male", "1"}:
+        return "M"
+    if lowered in {"f", "female", "2"}:
+        return "F"
+    return token
+
+
+def validate_register_csv(csv_path: str | Path, schema_path: str | Path | None = None) -> dict[str, Any]:
+    """Validate a register export without touching the database."""
     path = Path(csv_path)
-    with path.open(newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        headers = set(reader.fieldnames or [])
-        missing = REQUIRED_COLUMNS - headers
-        if missing:
-            raise ValueError(f"register CSV missing columns: {sorted(missing)}")
-        rows = list(reader)
+    schema = _load_schema(schema_path)
+    headers, rows = _read_csv(path)
+    resolved, missing = _resolve_columns(headers, schema)
+    errors: list[str] = []
+    warnings: list[str] = []
+    if missing:
+        errors.append(f"missing columns: {', '.join(sorted(missing))}")
+    if not rows:
+        errors.append("register CSV is empty")
+
+    seen_members: set[str] = set()
+    households: dict[str, set[tuple[str, str, str]]] = {}
+    for line, row in enumerate(rows, start=2):
+        household_id = _value(row, resolved, "household_id")
+        member_id = _value(row, resolved, "member_id")
+        if not household_id:
+            errors.append(f"row {line}: missing household_id")
+        if not member_id:
+            errors.append(f"row {line}: missing member_id")
+        elif member_id in seen_members:
+            errors.append(f"row {line}: duplicate member_id {member_id!r}")
+        seen_members.add(member_id)
+
+        for field in ("name", "dob", "sex"):
+            if not _value(row, resolved, field):
+                errors.append(f"row {line}: missing {field}")
+
+        for field in ("dob", "edd", "next_anc_date", "pnc_due_date", "next_immunization_date", "next_ncd_date"):
+            raw = _value(row, resolved, field)
+            if raw:
+                try:
+                    _date(raw)
+                except ValueError as exc:
+                    errors.append(f"row {line}: {field}: {exc}")
+
+        try:
+            pregnant = _pregnant(_value(row, resolved, "pregnant"))
+        except ValueError as exc:
+            errors.append(f"row {line}: {exc}")
+            pregnant = 0
+        if pregnant and not _value(row, resolved, "edd"):
+            warnings.append(f"row {line}: pregnant member has no EDD")
+
+        if household_id:
+            households.setdefault(household_id, set()).add(
+                (
+                    _value(row, resolved, "head_name"),
+                    _value(row, resolved, "village"),
+                    _value(row, resolved, "phone"),
+                )
+            )
+
+    for household_id, values in households.items():
+        if len(values) > 1:
+            warnings.append(f"household {household_id}: conflicting head/village/phone across rows")
+
+    anchor = None
+    if rows:
+        raw_anchor = _value(rows[0], resolved, "anchor_date")
+        if raw_anchor:
+            try:
+                anchor = _date(raw_anchor)
+            except ValueError as exc:
+                errors.append(f"anchor_date: {exc}")
+
+    return {
+        "ok": not errors,
+        "errors": errors[:100],
+        "warnings": warnings[:100],
+        "members": len(rows),
+        "households": len(households),
+        "anchor_date": anchor,
+        "resolved_columns": resolved,
+        "missing_columns": missing,
+    }
+
+
+def load_register_csv(
+    conn: sqlite3.Connection,
+    csv_path: str | Path,
+    replace: bool = True,
+    schema_path: str | Path | None = None,
+) -> dict[str, int]:
+    path = Path(csv_path)
+    schema = _load_schema(schema_path)
+    headers, rows = _read_csv(path)
+    resolved, missing = _resolve_columns(headers, schema)
+    if missing:
+        raise ValueError(f"register CSV missing columns: {sorted(missing)}")
     if not rows:
         raise ValueError(f"register CSV is empty: {path}")
 
-    anchor = _date(rows[0].get("anchor_date")) or date.today().isoformat()
+    anchor = _date(_value(rows[0], resolved, "anchor_date")) or date.today().isoformat()
     init_register_schema(conn)
     households: dict[str, tuple] = {}
     members: list[tuple] = []
     for line, row in enumerate(rows, start=2):
         try:
-            household_id = row["household_id"].strip()
+            household_id = _value(row, resolved, "household_id")
+            if not household_id:
+                raise ValueError("missing household_id")
             households[household_id] = (
                 household_id,
-                row["head_name"].strip(),
-                row["village"].strip(),
-                row["phone"].strip(),
-                row["asha_id"].strip(),
+                _value(row, resolved, "head_name"),
+                _value(row, resolved, "village"),
+                _value(row, resolved, "phone"),
+                _value(row, resolved, "asha_id"),
             )
             members.append(
                 (
-                    row["member_id"].strip(),
+                    _value(row, resolved, "member_id"),
                     household_id,
-                    row["name"].strip(),
-                    _date(row["dob"]),
-                    row["sex"].strip(),
-                    1 if str(row["pregnant"]).strip() in {"1", "true", "yes"} else 0,
-                    _date(row["edd"]),
-                    _int(row["anc_visits_done"]),
-                    row["risk_flags"].strip(),
-                    row["conditions"].strip(),
-                    _date(row["next_anc_date"]),
-                    _date(row["pnc_due_date"]),
-                    _date(row["next_immunization_date"]),
-                    row["immunization_due"].strip(),
-                    _date(row["next_ncd_date"]),
-                    row["ncd_condition"].strip(),
+                    _value(row, resolved, "name"),
+                    _date(_value(row, resolved, "dob")),
+                    _sex(_value(row, resolved, "sex")),
+                    _pregnant(_value(row, resolved, "pregnant")),
+                    _date(_value(row, resolved, "edd")),
+                    _int(_value(row, resolved, "anc_visits_done")),
+                    _value(row, resolved, "risk_flags"),
+                    _value(row, resolved, "conditions"),
+                    _date(_value(row, resolved, "next_anc_date")),
+                    _date(_value(row, resolved, "pnc_due_date")),
+                    _date(_value(row, resolved, "next_immunization_date")),
+                    _value(row, resolved, "immunization_due"),
+                    _date(_value(row, resolved, "next_ncd_date")),
+                    _value(row, resolved, "ncd_condition"),
                 )
             )
         except (KeyError, ValueError) as exc:

@@ -42,6 +42,46 @@ REFUSE_AND_REDIRECT = "REFUSE_AND_REDIRECT"
 _SPACE = re.compile(r"\s+")
 _LOOSE_DOT = re.compile(r"(?<!\d)\.|\.(?!\d)")
 
+# Latin transliteration folding. Applied only as a fallback after exact and
+# fuzzy matching, so it broadens recall without changing the meaning of a hit.
+_PHONETIC_RULES = (
+    ("ph", "f"),
+    ("gh", "g"),
+    ("kh", "k"),
+    ("th", "t"),
+    ("dh", "d"),
+    ("bh", "b"),
+    ("ch", "c"),
+    ("sh", "s"),
+    ("zh", "j"),
+    ("ck", "k"),
+    ("qu", "k"),
+    ("x", "ks"),
+    ("z", "j"),
+    ("v", "w"),
+    ("aa", "a"),
+    ("ee", "i"),
+    ("ii", "i"),
+    ("oo", "u"),
+    ("uu", "u"),
+    ("ai", "e"),
+    ("au", "o"),
+)
+
+
+def phonetic_key(word: str) -> str:
+    """Collapse common Hindi/Telugu/English transliteration variants.
+
+    Examples: ``khoon``/``khun`` -> ``kun``, ``bukhar``/``bukhaar`` ->
+    ``bukar``, ``raktam``/``raktham`` -> ``raktam``. Indic-script words are
+    returned unchanged because the folding rules are Latin-only.
+    """
+    text = normalize_text(word)
+    for source, replacement in _PHONETIC_RULES:
+        text = text.replace(source, replacement)
+    text = re.sub(r"(.)\1+", r"\1", text)
+    return text.replace(" ", "")
+
 
 def _strip_punctuation(text: str) -> str:
     """Replace punctuation while keeping letters, digits and Indic combining marks."""
@@ -147,6 +187,7 @@ class SafetyGate:
         self._rules = [self._prepare_rule(rule) for rule in danger["rules"]]
         self._scope_section = scope.get("protocol_section", "GEN-1.1")
         self._scope_redirect = scope["redirect"]
+        self._scope_allow = [_phrase_pattern(t.lower()) for t in scope.get("allow_terms", [])]
         self._scope_rules = [self._prepare_scope_rule(rule) for rule in scope["rules"]]
         self._danger_version = danger.get("version", "unknown")
 
@@ -223,12 +264,28 @@ class SafetyGate:
         }
 
     # ------------------------------------------------------------------ matching
-    def _token_match(self, term_tokens: tuple[str, ...], tokens: set[str], cache: dict[tuple[str, str], float]) -> bool:
+    def _token_match(
+        self,
+        term_tokens: tuple[str, ...],
+        tokens: set[str],
+        cache: dict[tuple[str, str], float],
+        phonetic_tokens: dict[str, str],
+        phonetic_terms: dict[str, str],
+    ) -> bool:
         for term in term_tokens:
+            term_key = phonetic_terms.get(term)
+            if term_key is None:
+                term_key = phonetic_key(term)
+                phonetic_terms[term] = term_key
             if len(term) <= 4:
-                if term not in tokens:
-                    return False
-                continue
+                if term in tokens:
+                    continue
+                if any(
+                    phonetic_tokens.get(token) == term_key and abs(len(token) - len(term)) <= 4
+                    for token in tokens
+                ):
+                    continue
+                return False
             if term in tokens:
                 continue
             matched = False
@@ -246,17 +303,33 @@ class SafetyGate:
                     matched = True
                     break
             if not matched:
+                matched = any(
+                    abs(len(token) - len(term)) <= 4 and phonetic_tokens.get(token) == term_key
+                    for token in tokens
+                )
+            if not matched:
                 return False
         return True
 
-    def _match_rule(self, rule: dict[str, Any], normalized: str, tokens: set[str], cache: dict[tuple[str, str], float]) -> str | None:
+    def _match_rule(
+        self,
+        rule: dict[str, Any],
+        normalized: str,
+        tokens: set[str],
+        cache: dict[tuple[str, str], float],
+        phonetic_tokens: dict[str, str],
+        phonetic_terms: dict[str, str],
+    ) -> str | None:
         for pattern in rule["patterns"]:
             found = pattern.search(normalized)
             if found:
                 return found.group(0)
         if rule["groups"]:
             for group in rule["groups"]:
-                if not any(self._token_match(term, tokens, cache) for term in group):
+                if not any(
+                    self._token_match(term, tokens, cache, phonetic_tokens, phonetic_terms)
+                    for term in group
+                ):
                     return None
             return " ".join(" ".join(g[0]) for g in rule["groups"])
         return None
@@ -265,7 +338,10 @@ class SafetyGate:
         return bool(_phrase_pattern(phrase).search(text))
 
     def _scope_match(self, normalized: str) -> dict[str, Any] | None:
+        allowed_supplement = any(p.search(normalized) for p in self._scope_allow)
         for rule in self._scope_rules:
+            if rule["id"] == "RX-GENERIC" and allowed_supplement:
+                continue
             if rule["drugs"] and rule["intents"]:
                 if any(p.search(normalized) for p in rule["drugs"]) and any(
                     self._has_phrase(normalized, intent) for intent in rule["intents"]
@@ -285,11 +361,15 @@ class SafetyGate:
         ctx = self.context(normalized)
         tokens = ctx.pop("tokens")
         cache: dict[tuple[str, str], float] = {}
+        phonetic_tokens = {token: phonetic_key(token) for token in tokens}
+        phonetic_terms: dict[str, str] = {}
 
         for rule in self._rules:
             if rule["when"] and not all(ctx.get(key) for key in rule["when"]):
                 continue
-            matched = self._match_rule(rule, normalized, tokens, cache)
+            matched = self._match_rule(
+                rule, normalized, tokens, cache, phonetic_tokens, phonetic_terms
+            )
             if matched:
                 return SafetyDecision(
                     action=ESCALATE_PHC,

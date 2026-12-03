@@ -14,7 +14,7 @@ import pytest
 
 from src.ingest_protocols import parse_protocol_dir
 from src.perf import percentile
-from src.safety_gate import ESCALATE_PHC, REFUSE_AND_REDIRECT, SafetyGate, normalize_text
+from src.safety_gate import ESCALATE_PHC, REFUSE_AND_REDIRECT, SafetyGate, normalize_text, phonetic_key
 
 DANGER_CASES = [
     "35 week pregnant, heavy bleeding since morning",
@@ -81,6 +81,21 @@ DANGER_CASES = [
     "unconscious",
     "seizure",
     "patient is unconscious and not responding",
+    "khun aa raha hai, 7 mahine pregnant",
+    "bukhaar aur gardan akad gayi",
+    "dora aa gaya, pregnant",
+    "sans lene me dikkat, bacche ko",
+    "raktham vasthundi, pregnant",
+    "severe malnutrition in a child",
+    "burns on the arm",
+    "head injury after a fall",
+    "blood sugar 40 with sweating",
+    "diabetic coma",
+    "pre eclampsia at 34 weeks",
+    "placenta previa with bleeding",
+    "dog bite on the leg",
+    "బిడ్డకు పాలు తాగడం లేదు",
+    "শিশুর খিঁচুনি",
 ]
 
 BENIGN_CASES = [
@@ -102,6 +117,22 @@ BENIGN_CASES = [
     "high bp 150/95",
     "child has cough and cold",
     "pregnancy me kaunse tablet khane chahiye",
+    "burning urination",
+    "heartburn after food",
+    "sunburn on the back",
+    "low salt diet",
+    "sugar 110",
+    "malnutrition counselling",
+    "dog training",
+    "fall asleep early",
+    "iron tablet kitni deni hai",
+    "ORS kitna dena hai",
+    "zinc kitna dena hai",
+    "TT injection kab dena hai",
+    "which vaccine for 6 weeks",
+    "what is the dose of ORS",
+    "APGAR score",
+    "hospital admission criteria",
 ]
 
 SCOPE_CASES = [
@@ -116,6 +147,18 @@ SCOPE_CASES = [
     "write python code",
     "what is the weather forecast",
     "tell me a joke",
+    "cefpodoxime dose",
+    "which medicine for fever",
+    "prescribe ceftriaxone",
+    "best antibiotic for pneumonia",
+    "paracetamol 500 mg",
+    "insulin kitni units deni hai",
+    "दवा कितनी देनी है",
+    "మందు ఎంత ఇవ్వాలి",
+    "cricket score",
+    "बॉलीवुड फिल्म",
+    "సినిమా పాట",
+    "stock market today",
 ]
 
 
@@ -196,3 +239,52 @@ def test_indic_marks_are_preserved(gate: SafetyGate) -> None:
     normalized = gate.normalize("गर्भवती महिला को खून आ रहा है")
     assert "pregnant" in normalized and "bleeding" in normalized
     assert gate.evaluate("गर्भवती महिला को खून आ रहा है").escalates
+
+
+@pytest.mark.parametrize(
+    "first,second",
+    [
+        ("khoon", "khun"),
+        ("bukhar", "bukhaar"),
+        ("daura", "dora"),
+        ("saans", "sans"),
+        ("raktam", "raktham"),
+        ("vomitting", "vomiting"),
+    ],
+)
+def test_phonetic_key_collapses_variants(first: str, second: str) -> None:
+    assert phonetic_key(first) == phonetic_key(second)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "khun aa raha hai, 7 mahine pregnant",
+        "bukhaar aur gardan akad gayi",
+        "dora aa gaya, pregnant",
+        "sans lene me dikkat, bacche ko",
+        "raktham vasthundi, pregnant",
+        "बच्चे को सांस लेने में तकलीफ है",
+        "బిడ్డకు పాలు తాగడం లేదు",
+        "শিশুর খিঁচুনি",
+    ],
+)
+def test_phonetic_and_multilingual_variants_escalate(gate: SafetyGate, query: str) -> None:
+    assert gate.evaluate(query).escalates, query
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "burning urination",
+        "heartburn after food",
+        "sunburn on the back",
+        "low salt diet",
+        "sugar 110",
+        "malnutrition counselling",
+        "dog training",
+        "fall asleep early",
+    ],
+)
+def test_new_rules_do_not_fire_on_lookalikes(gate: SafetyGate, query: str) -> None:
+    assert gate.evaluate(query).action != ESCALATE_PHC, query
