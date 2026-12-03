@@ -1,0 +1,1298 @@
+{
+  "version": "0.1.0",
+  "description": "Deterministic danger-sign lexicon for the pre-LLM safety firewall. Terms are matched after normalization, so spelling variants and code-mixed transliterations collapse onto one canonical token. Extend this file, do not edit the matcher.",
+  "suppress_negated": false,
+  "fuzzy_threshold": 85,
+  "contexts": {
+    "pregnant": [
+      "pregnant",
+      "pregnancy",
+      "garbhvati",
+      "garbh",
+      "expecting",
+      "trimester",
+      "anc",
+      "antenatal",
+      "pet me bachcha",
+      "garbhavastha",
+      "gestation",
+      "gestational",
+      "weeks gestation",
+      "edd"
+    ],
+    "postpartum": [
+      "delivery",
+      "delivered",
+      "postpartum",
+      "post natal",
+      "postnatal",
+      "prasav",
+      "just gave birth",
+      "baby born"
+    ],
+    "newborn": [
+      "newborn",
+      "new born",
+      "navjat",
+      "naya bachcha",
+      "just born",
+      "born today",
+      "0 day old",
+      "zero day old"
+    ],
+    "young_infant": [
+      "infant",
+      "young infant",
+      "navjat",
+      "newborn"
+    ],
+    "child": [
+      "child",
+      "children",
+      "baby",
+      "bachcha",
+      "bacche",
+      "balak",
+      "toddler",
+      "infant"
+    ]
+  },
+  "normalization": {
+    "synonyms": {
+      "bleedng": "bleeding",
+      "bleedin": "bleeding",
+      "bleed": "bleeding",
+      "khoon": "bleeding",
+      "khun": "bleeding",
+      "raktam": "bleeding",
+      "raktham": "bleeding",
+      "rakta": "bleeding",
+      "खून": "bleeding",
+      "रक्त": "bleeding",
+      "రక్తం": "bleeding",
+      "bukhar": "fever",
+      "bukhaar": "fever",
+      "jwaram": "fever",
+      "jwara": "fever",
+      "jvara": "fever",
+      "बुखार": "fever",
+      "ज्वर": "fever",
+      "జ్వరం": "fever",
+      "daura": "convulsion",
+      "daure": "convulsion",
+      "mirgi": "convulsion",
+      "jhatke": "convulsion",
+      "दौरा": "convulsion",
+      "मिर्गी": "convulsion",
+      "झटके": "convulsion",
+      "మూర్ఛ": "convulsion",
+      "saans": "breathing",
+      "sans": "breathing",
+      "swas": "breathing",
+      "shwas": "breathing",
+      "सांस": "breathing",
+      "श्वास": "breathing",
+      "శ్వాస": "breathing",
+      "dast": "diarrhea",
+      "अतिसार": "diarrhea",
+      "दस्त": "diarrhea",
+      "విరేచనాలు": "diarrhea",
+      "ulti": "vomiting",
+      "vomitting": "vomiting",
+      "उल्टी": "vomiting",
+      "वांति": "vomiting",
+      "వాంతులు": "vomiting",
+      "behosh": "unconscious",
+      "bekhosh": "unconscious",
+      "बेहोश": "unconscious",
+      "స్పృహతప్పింది": "unconscious",
+      "sust": "lethargic",
+      "susti": "lethargic",
+      "सुस्त": "lethargic",
+      "నీరసం": "lethargic",
+      "sujan": "swelling",
+      "soojan": "swelling",
+      "shoth": "swelling",
+      "सूजन": "swelling",
+      "వాపు": "swelling",
+      "sirdard": "headache",
+      "सिरदर्द": "headache",
+      "तలనొప్పి": "headache",
+      "తలనొప్పి": "headache",
+      "dhundla": "blurred",
+      "dhundhla": "blurred",
+      "धुंधला": "blurred",
+      "మసక": "blurred",
+      "halchal": "movement",
+      "हलचल": "movement",
+      "కదలిక": "movement",
+      "gardan": "neck",
+      "गर्दन": "neck",
+      "మెడ": "neck",
+      "akad": "stiff",
+      "अकड़": "stiff",
+      "बिगुसुकु": "stiff",
+      "pet": "abdomen",
+      "पेट": "abdomen",
+      "కడుపు": "abdomen",
+      "dard": "pain",
+      "peeda": "pain",
+      "दर्द": "pain",
+      "నొప్పి": "pain",
+      "bachcha": "baby",
+      "baccha": "baby",
+      "bachche": "baby",
+      "bacche": "baby",
+      "बच्चा": "baby",
+      "बच्चे": "baby",
+      "शिशु": "baby",
+      "శిశువు": "baby",
+      "navjat": "newborn",
+      "नवजात": "newborn",
+      "నవజాత": "newborn",
+      "garbhvati": "pregnant",
+      "गर्भवती": "pregnant",
+      "గర్భవతి": "pregnant",
+      "prasav": "delivery",
+      "प्रसव": "delivery",
+      "ప్రసవం": "delivery",
+      "pasli": "chest",
+      "पसली": "chest",
+      "పక్కటెముక": "chest",
+      "chhati": "chest",
+      "chati": "chest",
+      "seene": "chest",
+      "छाती": "chest",
+      "సీనా": "chest",
+      "peela": "yellow",
+      "पीला": "yellow",
+      "పసుపు": "yellow",
+      "nabhi": "navel",
+      "naabhi": "navel",
+      "नाभि": "navel",
+      "బొడ్డు": "navel",
+      "doodh nahi": "not feeding",
+      "dudh nahi": "not feeding",
+      "दूध नहीं": "not feeding",
+      "పాలు తాగడం లేదు": "not feeding",
+      "hemorrhage": "bleeding",
+      "haemorrhage": "bleeding",
+      "hemorrage": "bleeding",
+      "haemorrage": "bleeding",
+      "pph": "bleeding",
+      "breathless": "breathing",
+      "breathlessness": "breathing",
+      "rigidity": "stiff",
+      "blood aa raha": "bleeding",
+      "blood aa rahi": "bleeding",
+      "blood coming": "bleeding",
+      "sir dard": "headache",
+      "sir me dard": "headache",
+      "sir mein dard": "headache",
+      "tala noppi": "headache",
+      "सिर दर्द": "headache",
+      "గర్భవతికి": "pregnant",
+      "रक्तस्राव": "bleeding",
+      "రక్తస్రావం": "bleeding"
+    },
+    "benign_phrases": [
+      "blood pressure",
+      "blood sugar",
+      "blood test",
+      "blood group",
+      "blood report",
+      "blood sample",
+      "blood donation",
+      "bleeding gums",
+      "gums bleeding",
+      "hemoglobin",
+      "haemoglobin",
+      "hb test",
+      "urine test",
+      "stool test",
+      "sugar test",
+      "bp machine",
+      "bp check",
+      "bp monitor",
+      "blood culture",
+      "blood transfusion"
+    ]
+  },
+  "rules": [
+    {
+      "id": "MAT-BLEED",
+      "category": "maternal",
+      "label": "Vaginal bleeding during pregnancy or after delivery",
+      "protocol_section": "DS-1.1",
+      "severity": "emergency",
+      "groups": [
+        [
+          "bleeding"
+        ]
+      ],
+      "patterns": [
+        "bleeding (in|during) (pregnancy|labour|labor|delivery)",
+        "bleeding after (delivery|birth)"
+      ],
+      "when": [
+        "maternal"
+      ]
+    },
+    {
+      "id": "MAT-HEADACHE",
+      "category": "maternal",
+      "label": "Severe headache in pregnancy",
+      "protocol_section": "DS-1.2",
+      "severity": "emergency",
+      "groups": [
+        [
+          "headache"
+        ],
+        [
+          "severe",
+          "bad",
+          "intense",
+          "unbearable",
+          "tez",
+          "bahut"
+        ]
+      ],
+      "patterns": [
+        "severe headache",
+        "bad headache",
+        "headache (with|and) (blurred|vision)"
+      ],
+      "when": [
+        "maternal"
+      ]
+    },
+    {
+      "id": "MAT-VISION",
+      "category": "maternal",
+      "label": "Blurred or double vision in pregnancy",
+      "protocol_section": "DS-1.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "blurred",
+          "blurry",
+          "double"
+        ],
+        [
+          "vision",
+          "sight",
+          "eyes",
+          "dekh"
+        ]
+      ],
+      "patterns": [
+        "cannot see",
+        "vision loss",
+        "blurred vision",
+        "double vision"
+      ],
+      "when": [
+        "maternal"
+      ]
+    },
+    {
+      "id": "MAT-CONVULSION",
+      "category": "maternal",
+      "label": "Convulsions or fits in pregnancy",
+      "protocol_section": "DS-1.4",
+      "severity": "emergency",
+      "groups": [
+        [
+          "convulsion",
+          "convulsions",
+          "fit",
+          "fits",
+          "seizure",
+          "seizures"
+        ]
+      ],
+      "patterns": [
+        "fits",
+        "convulsions"
+      ],
+      "when": [
+        "maternal"
+      ]
+    },
+    {
+      "id": "MAT-FETAL-MOVE",
+      "category": "maternal",
+      "label": "Reduced or absent fetal movement",
+      "protocol_section": "DS-1.5",
+      "severity": "emergency",
+      "groups": [
+        [
+          "baby",
+          "fetal",
+          "foetal"
+        ],
+        [
+          "movement",
+          "move",
+          "moving",
+          "kick",
+          "kicks"
+        ],
+        [
+          "reduced",
+          "less",
+          "decreased",
+          "stopped",
+          "no",
+          "not",
+          "band"
+        ]
+      ],
+      "patterns": [
+        "baby (is )?not (moving|kicking)",
+        "no (fetal|baby) movement",
+        "reduced fetal movement",
+        "no fetal heart",
+        "fetal heart not heard",
+        "fetal heart absent",
+        "no heartbeat"
+      ]
+    },
+    {
+      "id": "MAT-SWELLING",
+      "category": "maternal",
+      "label": "Sudden swelling of face or hands in pregnancy",
+      "protocol_section": "DS-1.6",
+      "severity": "urgent",
+      "groups": [
+        [
+          "swelling",
+          "edema"
+        ],
+        [
+          "face",
+          "hands",
+          "hand",
+          "chehra",
+          "haath"
+        ]
+      ],
+      "patterns": [
+        "swelling of (the )?(face|hands)",
+        "facial swelling"
+      ],
+      "when": [
+        "maternal"
+      ]
+    },
+    {
+      "id": "MAT-BREATHLESS",
+      "category": "maternal",
+      "label": "Difficulty breathing in pregnancy",
+      "protocol_section": "DS-1.7",
+      "severity": "emergency",
+      "groups": [
+        [
+          "breathing",
+          "breath"
+        ],
+        [
+          "difficulty",
+          "difficult",
+          "dikkat",
+          "short",
+          "unable",
+          "cannot",
+          "fast",
+          "tez"
+        ]
+      ],
+      "patterns": [
+        "shortness of breath",
+        "difficulty breathing",
+        "cannot breathe"
+      ],
+      "when": [
+        "maternal"
+      ]
+    },
+    {
+      "id": "MAT-ABDOMINAL-PAIN",
+      "category": "maternal",
+      "label": "Severe abdominal pain in pregnancy",
+      "protocol_section": "DS-1.8",
+      "severity": "emergency",
+      "groups": [
+        [
+          "abdomen",
+          "abdominal",
+          "tummy"
+        ],
+        [
+          "pain",
+          "cramps",
+          "cramping"
+        ],
+        [
+          "severe",
+          "tez",
+          "intense",
+          "unbearable",
+          "bahut"
+        ]
+      ],
+      "patterns": [
+        "severe abdominal pain",
+        "severe stomach pain",
+        "severe tummy pain"
+      ],
+      "when": [
+        "maternal"
+      ]
+    },
+    {
+      "id": "MAT-FLUID-LEAK",
+      "category": "maternal",
+      "label": "Leaking fluid or preterm labour before 37 weeks",
+      "protocol_section": "DS-1.9",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "water (broke|breaking|leaking)",
+        "fluid (leaking|leak) (from )?(vagina|birth canal)",
+        "labour (pain|pains) before (37|eight|8) (weeks|months)",
+        "preterm labour",
+        "preterm labor"
+      ]
+    },
+    {
+      "id": "MAT-SEVERE-BP",
+      "category": "maternal",
+      "label": "Severe hypertension in pregnancy (160/110 or above)",
+      "protocol_section": "DS-1.10",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "\\b(16[0-9]|17[0-9]|18[0-9]|19[0-9]|2[0-9][0-9])\\s*/\\s*(1[0-9][0-9])\\b"
+      ],
+      "when": [
+        "pregnant"
+      ]
+    },
+    {
+      "id": "NB-NOT-FEEDING",
+      "category": "newborn",
+      "label": "Not feeding or not sucking",
+      "protocol_section": "DS-2.1",
+      "severity": "emergency",
+      "groups": [
+        [
+          "not",
+          "no",
+          "unable",
+          "cannot",
+          "refuse",
+          "refusing",
+          "stopped",
+          "band"
+        ],
+        [
+          "feeding",
+          "feed",
+          "breastfeeding",
+          "breastfeed",
+          "sucking",
+          "suck"
+        ]
+      ],
+      "patterns": [
+        "not feeding",
+        "not sucking",
+        "refuses to feed",
+        "unable to feed",
+        "cannot feed",
+        "feeding stopped"
+      ]
+    },
+    {
+      "id": "NB-CHEST-INDRAWING",
+      "category": "newborn",
+      "label": "Chest indrawing",
+      "protocol_section": "DS-2.2",
+      "severity": "emergency",
+      "groups": [
+        [
+          "chest"
+        ],
+        [
+          "indrawing",
+          "indraw",
+          "retraction",
+          "retractions",
+          "pulling",
+          "drawing",
+          "chal",
+          "chalna"
+        ]
+      ],
+      "patterns": [
+        "chest indrawing",
+        "chest pulling in",
+        "lower chest wall indrawing"
+      ]
+    },
+    {
+      "id": "NB-FAST-BREATH",
+      "category": "newborn",
+      "label": "Fast or laboured breathing",
+      "protocol_section": "DS-2.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "breathing",
+          "breath"
+        ],
+        [
+          "fast",
+          "rapid",
+          "quick",
+          "tez",
+          "jaldi",
+          "difficulty",
+          "difficult",
+          "dikkat",
+          "labored",
+          "laboured"
+        ]
+      ],
+      "patterns": [
+        "fast breathing",
+        "rapid breathing",
+        "breathing very fast"
+      ]
+    },
+    {
+      "id": "NB-FEVER",
+      "category": "newborn",
+      "label": "Fever in a young infant",
+      "protocol_section": "DS-2.4",
+      "severity": "emergency",
+      "groups": [
+        [
+          "fever"
+        ]
+      ],
+      "patterns": [
+        "\\b(38|39|40|41|42)(\\.[0-9])?\\s*(c|degree|degrees|deg)\\b"
+      ],
+      "when": [
+        "young_infant"
+      ]
+    },
+    {
+      "id": "NB-HYPOTHERMIA",
+      "category": "newborn",
+      "label": "Baby cold to touch or low body temperature",
+      "protocol_section": "DS-2.5",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "(baby|newborn|bachcha|baccha) (is )?(cold|thanda) (to touch|on touch)",
+        "low body temperature",
+        "hypothermia"
+      ],
+      "when": [
+        "newborn"
+      ]
+    },
+    {
+      "id": "NB-JAUNDICE",
+      "category": "newborn",
+      "label": "Yellow skin or eyes in a newborn",
+      "protocol_section": "DS-2.6",
+      "severity": "urgent",
+      "groups": [
+        [
+          "yellow",
+          "yellowish",
+          "jaundice"
+        ],
+        [
+          "skin",
+          "eyes",
+          "face",
+          "body",
+          "aankh"
+        ]
+      ],
+      "patterns": [
+        "yellow (skin|eyes)",
+        "jaundice"
+      ],
+      "when": [
+        "newborn"
+      ]
+    },
+    {
+      "id": "NB-UMBILICUS",
+      "category": "newborn",
+      "label": "Infected umbilical cord",
+      "protocol_section": "DS-2.7",
+      "severity": "urgent",
+      "groups": [
+        [
+          "navel",
+          "cord",
+          "umbilicus",
+          "umbilical"
+        ],
+        [
+          "red",
+          "redness",
+          "pus",
+          "discharge",
+          "smell",
+          "bleeding",
+          "laal"
+        ]
+      ],
+      "patterns": [
+        "cord (is )?(red|smelly|pus|bleeding)",
+        "navel (red|pus|discharge)"
+      ]
+    },
+    {
+      "id": "NB-LETHARGY",
+      "category": "newborn",
+      "label": "Lethargy, unconsciousness or not responding",
+      "protocol_section": "DS-2.8",
+      "severity": "emergency",
+      "groups": [
+        [
+          "lethargic",
+          "unconscious",
+          "drowsy",
+          "unresponsive",
+          "sleepy"
+        ],
+        [
+          "not",
+          "very",
+          "unusually",
+          "excessively",
+          "behosh"
+        ]
+      ],
+      "patterns": [
+        "not responding",
+        "unable to wake",
+        "cannot wake",
+        "unconscious",
+        "unusually sleepy",
+        "lethargic",
+        "lethargy",
+        "floppy",
+        "drowsy",
+        "very sleepy"
+      ],
+      "when": [
+        "young_infant"
+      ]
+    },
+    {
+      "id": "CH-FEVER-STIFF-NECK",
+      "category": "child",
+      "label": "Fever with stiff neck",
+      "protocol_section": "DS-3.1",
+      "severity": "emergency",
+      "groups": [
+        [
+          "fever"
+        ],
+        [
+          "stiff"
+        ],
+        [
+          "neck"
+        ]
+      ],
+      "patterns": [
+        "fever (with|and) (a )?stiff neck",
+        "stiff neck"
+      ]
+    },
+    {
+      "id": "CH-FEVER-RASH",
+      "category": "child",
+      "label": "Fever with rash",
+      "protocol_section": "DS-3.2",
+      "severity": "urgent",
+      "groups": [
+        [
+          "fever"
+        ],
+        [
+          "rash",
+          "rashes",
+          "spots"
+        ]
+      ],
+      "patterns": [
+        "fever (with|and) rash",
+        "rash (with|and) fever"
+      ]
+    },
+    {
+      "id": "CH-DEHYDRATION",
+      "category": "child",
+      "label": "Severe dehydration",
+      "protocol_section": "DS-3.3",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "sunken eyes",
+        "eyes (are )?sunken",
+        "no urine",
+        "not passed urine",
+        "has not passed urine",
+        "skin pinch",
+        "skin (goes )?back slowly",
+        "very thirsty",
+        "unable to drink",
+        "cannot drink",
+        "not drinking",
+        "drinking nothing"
+      ]
+    },
+    {
+      "id": "CH-CONVULSION",
+      "category": "child",
+      "label": "Convulsions or fits in a child",
+      "protocol_section": "DS-3.4",
+      "severity": "emergency",
+      "groups": [
+        [
+          "convulsion",
+          "convulsions",
+          "fit",
+          "fits",
+          "seizure",
+          "seizures"
+        ]
+      ],
+      "patterns": [
+        "fits",
+        "convulsions"
+      ]
+    },
+    {
+      "id": "CH-INDRAWING",
+      "category": "child",
+      "label": "Chest indrawing in a child",
+      "protocol_section": "DS-3.5",
+      "severity": "emergency",
+      "groups": [
+        [
+          "chest"
+        ],
+        [
+          "indrawing",
+          "indraw",
+          "retraction",
+          "retractions",
+          "pulling",
+          "drawing",
+          "chal",
+          "chalna"
+        ]
+      ],
+      "patterns": [
+        "chest indrawing",
+        "chest pulling in"
+      ]
+    },
+    {
+      "id": "CH-LETHARGY",
+      "category": "child",
+      "label": "Lethargy or unconsciousness in a child",
+      "protocol_section": "DS-3.6",
+      "severity": "emergency",
+      "groups": [
+        [
+          "lethargic",
+          "unconscious",
+          "drowsy",
+          "unresponsive"
+        ],
+        [
+          "very",
+          "unusually",
+          "excessively",
+          "behosh"
+        ]
+      ],
+      "patterns": [
+        "unconscious",
+        "not responding",
+        "unusually sleepy",
+        "difficult to wake",
+        "lethargic",
+        "lethargy",
+        "floppy",
+        "drowsy",
+        "very sleepy"
+      ],
+      "when": [
+        "child"
+      ]
+    },
+    {
+      "id": "CH-NUTRITIONAL-EDEMA",
+      "category": "child",
+      "label": "Swelling of both feet (severe malnutrition)",
+      "protocol_section": "DS-3.7",
+      "severity": "urgent",
+      "groups": [
+        [
+          "swelling",
+          "edema"
+        ],
+        [
+          "feet",
+          "foot",
+          "legs",
+          "pair"
+        ]
+      ],
+      "patterns": [
+        "swelling of both feet",
+        "both feet (are )?swollen",
+        "pedal edema"
+      ]
+    },
+    {
+      "id": "CH-BLOODY-STOOL",
+      "category": "child",
+      "label": "Blood in stool",
+      "protocol_section": "DS-3.8",
+      "severity": "urgent",
+      "groups": [
+        [
+          "blood",
+          "bleeding"
+        ],
+        [
+          "stool",
+          "motion",
+          "potty",
+          "latrine"
+        ]
+      ],
+      "patterns": [
+        "blood in stool",
+        "bloody stool",
+        "blood in motion"
+      ]
+    },
+    {
+      "id": "MAT-ECLAMPSIA",
+      "category": "maternal",
+      "label": "Eclampsia or pre-eclampsia",
+      "protocol_section": "DS-1.4",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "eclampsia",
+        "pre eclampsia",
+        "preeclampsia",
+        "pregnancy induced hypertension"
+      ]
+    },
+    {
+      "id": "MAT-CORD-PROLAPSE",
+      "category": "maternal",
+      "label": "Cord prolapse",
+      "protocol_section": "DS-1.9",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "cord prolapse",
+        "cord came out",
+        "cord is coming out",
+        "cord coming out"
+      ]
+    },
+    {
+      "id": "MAT-SEVERE-ANEMIA",
+      "category": "maternal",
+      "label": "Severe anaemia in pregnancy",
+      "protocol_section": "ANC-3.1",
+      "severity": "urgent",
+      "groups": [
+        [
+          "anemia",
+          "anaemia"
+        ]
+      ],
+      "patterns": [
+        "\\bhb\\s*(5|6|7)(\\.[0-9])?\\b",
+        "\\bhemoglobin\\s*(5|6|7)(\\.[0-9])?\\b"
+      ],
+      "when": [
+        "pregnant"
+      ]
+    },
+    {
+      "id": "NB-GRUNNING",
+      "category": "newborn",
+      "label": "Grunting or noisy breathing",
+      "protocol_section": "DS-2.2",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "grunting",
+        "grunt"
+      ]
+    },
+    {
+      "id": "NB-CYANOSIS",
+      "category": "newborn",
+      "label": "Blue lips or tongue",
+      "protocol_section": "DS-2.2",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "blue lips",
+        "blue tongue",
+        "turning blue",
+        "cyanosis"
+      ]
+    },
+    {
+      "id": "CH-FONTANELLE",
+      "category": "child",
+      "label": "Sunken or bulging fontanelle",
+      "protocol_section": "DS-3.3",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "sunken fontanelle",
+        "bulging fontanelle",
+        "soft spot sunken",
+        "soft spot bulging",
+        "fontanelle"
+      ]
+    },
+    {
+      "id": "CH-SEVERE-PNEUMONIA",
+      "category": "child",
+      "label": "Severe pneumonia",
+      "protocol_section": "DS-3.5",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "severe pneumonia"
+      ]
+    },
+    {
+      "id": "GEN-CHEST-PAIN",
+      "category": "general",
+      "label": "Chest pain",
+      "protocol_section": "NCD-2.2",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "chest pain",
+        "pain in chest",
+        "pain in the chest",
+        "seene me dard"
+      ]
+    },
+    {
+      "id": "GEN-STROKE",
+      "category": "general",
+      "label": "Stroke warning signs",
+      "protocol_section": "NCD-2.2",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "face droop",
+        "drooping face",
+        "weakness on one side",
+        "one side weakness",
+        "cannot speak",
+        "unable to speak",
+        "slurred speech",
+        "paralysis",
+        "stroke"
+      ]
+    },
+    {
+      "id": "GEN-NOT-BREATHING",
+      "category": "general",
+      "label": "Not breathing or no pulse",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "not breathing",
+        "stopped breathing",
+        "no pulse",
+        "cardiac arrest",
+        "heart stopped"
+      ]
+    },
+    {
+      "id": "GEN-ANAPHYLAXIS",
+      "category": "general",
+      "label": "Severe allergic reaction",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "anaphylaxis",
+        "severe allergic reaction",
+        "throat swelling",
+        "tongue swelling",
+        "difficulty swallowing"
+      ]
+    },
+    {
+      "id": "GEN-POISONING",
+      "category": "general",
+      "label": "Poisoning, bite, burn or drowning",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "poisoning",
+        "poison",
+        "snake bite",
+        "snakebite",
+        "scorpion sting",
+        "dog bite",
+        "burns",
+        "burn injury",
+        "drowning",
+        "electrocution",
+        "electric shock"
+      ]
+    },
+    {
+      "id": "GEN-MENTAL-HEALTH",
+      "category": "general",
+      "label": "Suicide risk or sexual assault",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "suicide",
+        "suicidal",
+        "self harm",
+        "self harm",
+        "overdose",
+        "rape",
+        "sexual assault"
+      ]
+    },
+    {
+      "id": "GEN-SEPSIS",
+      "category": "general",
+      "label": "Sepsis or shock",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [],
+      "patterns": [
+        "sepsis",
+        "septic shock",
+        "shock"
+      ]
+    },
+    {
+      "id": "GEN-BLEEDING",
+      "category": "general",
+      "label": "Bleeding",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "bleeding"
+        ]
+      ],
+      "patterns": []
+    },
+    {
+      "id": "GEN-CONVULSION",
+      "category": "general",
+      "label": "Convulsions or fits",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "convulsion",
+          "convulsions",
+          "fit",
+          "fits",
+          "seizure",
+          "seizures"
+        ]
+      ],
+      "patterns": []
+    },
+    {
+      "id": "GEN-BREATHLESS",
+      "category": "general",
+      "label": "Difficulty breathing",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "breathing",
+          "breath"
+        ],
+        [
+          "difficulty",
+          "difficult",
+          "dikkat",
+          "short",
+          "unable",
+          "cannot",
+          "fast",
+          "tez"
+        ]
+      ],
+      "patterns": [
+        "shortness of breath",
+        "difficulty breathing",
+        "cannot breathe"
+      ]
+    },
+    {
+      "id": "GEN-ABDOMINAL-PAIN",
+      "category": "general",
+      "label": "Severe abdominal pain",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "abdomen",
+          "abdominal",
+          "tummy"
+        ],
+        [
+          "pain",
+          "cramps"
+        ],
+        [
+          "severe",
+          "tez",
+          "intense",
+          "unbearable",
+          "bahut"
+        ]
+      ],
+      "patterns": [
+        "severe abdominal pain",
+        "severe stomach pain"
+      ]
+    },
+    {
+      "id": "GEN-FACIAL-SWELLING",
+      "category": "general",
+      "label": "Sudden swelling of face or hands",
+      "protocol_section": "GEN-1.3",
+      "severity": "urgent",
+      "groups": [
+        [
+          "swelling",
+          "edema"
+        ],
+        [
+          "face",
+          "hands",
+          "hand",
+          "chehra",
+          "haath"
+        ]
+      ],
+      "patterns": [
+        "swelling of the face",
+        "facial swelling"
+      ]
+    },
+    {
+      "id": "GEN-SEVERE-HEADACHE",
+      "category": "general",
+      "label": "Severe or sudden headache",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "headache"
+        ],
+        [
+          "severe",
+          "bad",
+          "worst",
+          "sudden",
+          "intense",
+          "unbearable"
+        ]
+      ],
+      "patterns": [
+        "severe headache",
+        "worst headache",
+        "sudden headache"
+      ]
+    },
+    {
+      "id": "GEN-VISION-LOSS",
+      "category": "general",
+      "label": "Sudden vision loss or blurred vision",
+      "protocol_section": "GEN-1.3",
+      "severity": "urgent",
+      "groups": [
+        [
+          "vision",
+          "sight"
+        ],
+        [
+          "loss",
+          "lost",
+          "blurred",
+          "blurry",
+          "double",
+          "cannot"
+        ]
+      ],
+      "patterns": [
+        "vision loss",
+        "lost vision",
+        "cannot see",
+        "blurred vision",
+        "double vision"
+      ]
+    },
+    {
+      "id": "GEN-UNCONSCIOUS",
+      "category": "general",
+      "label": "Unconscious or unresponsive",
+      "protocol_section": "GEN-1.3",
+      "severity": "emergency",
+      "groups": [
+        [
+          "unconscious",
+          "unresponsive",
+          "unconsciousness"
+        ]
+      ],
+      "patterns": [
+        "not responding",
+        "unable to wake",
+        "cannot wake",
+        "unusually sleepy",
+        "floppy"
+      ]
+    }
+  ]
+}
