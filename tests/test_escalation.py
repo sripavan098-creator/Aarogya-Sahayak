@@ -55,6 +55,7 @@ DANGER_CASES = [
     "yellow skin in newborn",
     "cord is red and smelly",
     "newborn is lethargic",
+    "baby is not feeding and feels cold",
     "fever with stiff neck",
     "bukhar aur gardan akad gayi",
     "fever with rash",

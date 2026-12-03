@@ -60,6 +60,13 @@ model roughly 450 MB of headroom. Reproduce with:
 python -m app.cli_or_ui bench --db arogya.db --iterations 50 --assert
 ```
 
+The local acceptance harness runs the adversarial cases end to end and exits
+non-zero on a recall, citation, latency or RAM regression:
+
+```bash
+python scripts/evaluate_local.py --db arogya.db --iterations 20
+```
+
 ## Quickstart
 
 ```bash
@@ -83,6 +90,10 @@ python -m app.cli_or_ui outbox --db arogya.db --drain
 # Tests and footprint gate
 python -m pytest -q
 python tests/benchmark_footprint.py --db arogya.db --iterations 50 --assert
+
+# Local acceptance harness and shortcuts
+python scripts/evaluate_local.py --db arogya.db --iterations 20
+make help
 ```
 
 `--db`, `--config`, `--embedder`, `--model-dir` and `--profile` are accepted
@@ -213,16 +224,25 @@ REF|HH-0447|MAT|VAG BLEED DURING PREG OR AFTER DELIVERY|20261203T0930Z
 | Out-of-scope refusal | `config/scope_guard.json` | `tests/test_escalation.py` |
 | Daily household register | SQL urgency ranking | `tests/test_scheduler.py` |
 | Offline SMS referral | 160-char payload + outbox | `tests/test_sms.py` |
+| End-to-end acceptance | `scripts/evaluate_local.py` | recall, refusal, citations, latency, RSS |
 
 ## Repository layout
 
 ```
 config/        danger signs, scope guard, retrieval weights and thresholds
-data/          placeholder protocols, synthetic 500-household register, generator
+data/          placeholder protocols, protocol-format guide, synthetic register
 src/           safety gate, ingestion, retriever, generator, scheduler, SMS, pipeline
 app/           offline CLI demo with airplane-mode HUD
+scripts/       local acceptance harness for the HC-05 criteria
 tests/         recall, retrieval, generator, scheduler, SMS, pipeline, benchmark
+.github/       CI: tests, footprint gate and acceptance harness on Python 3.11-3.13
 ```
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request. It installs the
+core dependencies, runs the full suite on Python 3.11, 3.12 and 3.13, builds the
+demo index, enforces the footprint thresholds, and runs the acceptance harness.
 
 ## Limitations
 

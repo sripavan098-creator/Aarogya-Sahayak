@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install core dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build demo index
+        run: python -m app.cli_or_ui ingest --db arogya.db --register data/sample_register.csv
+      - name: Footprint gate
+        run: python -m app.cli_or_ui bench --db arogya.db --iterations 20 --assert
+      - name: Local acceptance harness
+        run: python scripts/evaluate_local.py --db arogya.db --iterations 10
