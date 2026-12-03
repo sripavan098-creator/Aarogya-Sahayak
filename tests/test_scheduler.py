@@ -15,6 +15,7 @@ from src.register_scheduler import (
     register_anchor,
     register_summary,
     render_table,
+    validate_register_csv,
 )
 
 HEADERS = [
@@ -134,3 +135,130 @@ def test_sample_register_snapshot(register_db: str) -> None:
         assert register_summary(conn, "2026-12-03")["priority_1"] > 0
     finally:
         conn.close()
+
+
+ALIAS_HEADERS = [
+    "snapshot_date", "hh_id", "head", "gram", "mobile", "asha", "member",
+    "member_name", "date_of_birth", "gender", "pregnancy_status", "edd_date",
+    "anc_visits", "risk_factors", "chronic_conditions", "anc_due_date",
+    "pnc_date", "immunization_due_date", "vaccine_due", "ncd_due_date", "ncd",
+]
+
+
+def _write_alias_csv(path: Path, rows: list[dict[str, str]]) -> Path:
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=ALIAS_HEADERS)
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def test_alias_headers_are_mapped(tmp_path: Path) -> None:
+    csv_path = _write_alias_csv(
+        tmp_path / "alias.csv",
+        [
+            {
+                "snapshot_date": "2026-12-03", "hh_id": "HH-A1", "head": "Head A",
+                "gram": "Village A", "mobile": "9000000001", "asha": "ASHA-A",
+                "member": "M-A1", "member_name": "Member A", "date_of_birth": "01/02/1990",
+                "gender": "female", "pregnancy_status": "yes", "edd_date": "2027-01-01",
+                "anc_visits": "2", "risk_factors": "HYPERTENSION", "chronic_conditions": "",
+                "anc_due_date": "2026-11-20", "pnc_date": "", "immunization_due_date": "",
+                "vaccine_due": "", "ncd_due_date": "", "ncd": "",
+            }
+        ],
+    )
+    conn = sqlite3.connect(tmp_path / "alias.db")
+    conn.row_factory = sqlite3.Row
+    try:
+        result = load_register_csv(conn, csv_path)
+        assert result == {"members": 1, "households": 1, "anchor_date": "2026-12-03"}
+        row = conn.execute("SELECT * FROM members").fetchone()
+        assert row["name"] == "Member A"
+        assert row["dob"] == "1990-02-01"
+        assert row["sex"] == "F"
+        assert row["pregnant"] == 1
+        assert row["risk_flags"] == "HYPERTENSION"
+        assert row["next_anc_date"] == "2026-11-20"
+        assert conn.execute("SELECT village FROM households").fetchone()[0] == "Village A"
+    finally:
+        conn.close()
+
+
+def test_validate_sample_register(repo_root) -> None:
+    result = validate_register_csv(repo_root / "data" / "sample_register.csv")
+    assert result["ok"] is True
+    assert result["members"] == 1328
+    assert result["households"] == 500
+    assert result["errors"] == []
+
+
+def test_validate_alias_register(tmp_path: Path) -> None:
+    csv_path = _write_alias_csv(
+        tmp_path / "alias.csv",
+        [
+            {
+                "snapshot_date": "2026-12-03", "hh_id": "HH-A1", "head": "Head A",
+                "gram": "Village A", "mobile": "9000000001", "asha": "ASHA-A",
+                "member": "M-A1", "member_name": "Member A", "date_of_birth": "1990-01-01",
+                "gender": "F", "pregnancy_status": "1", "edd_date": "2027-01-01",
+                "anc_visits": "2", "risk_factors": "", "chronic_conditions": "",
+                "anc_due_date": "2026-11-20", "pnc_date": "", "immunization_due_date": "",
+                "vaccine_due": "", "ncd_due_date": "", "ncd": "",
+            }
+        ],
+    )
+    result = validate_register_csv(csv_path)
+    assert result["ok"] is True
+    assert result["missing_columns"] == []
+    assert result["resolved_columns"]["household_id"] == "hh_id"
+    assert result["resolved_columns"]["name"] == "member_name"
+
+
+def test_validate_detects_duplicate_member(tmp_path: Path) -> None:
+    csv_path = _write_alias_csv(
+        tmp_path / "dupe.csv",
+        [
+            {
+                "snapshot_date": "2026-12-03", "hh_id": "HH-A1", "head": "Head A",
+                "gram": "Village A", "mobile": "9000000001", "asha": "ASHA-A",
+                "member": "M-A1", "member_name": "Member A", "date_of_birth": "1990-01-01",
+                "gender": "F", "pregnancy_status": "0", "edd_date": "", "anc_visits": "",
+                "risk_factors": "", "chronic_conditions": "", "anc_due_date": "",
+                "pnc_date": "", "immunization_due_date": "", "vaccine_due": "",
+                "ncd_due_date": "", "ncd": "",
+            },
+            {
+                "snapshot_date": "2026-12-03", "hh_id": "HH-A1", "head": "Head A",
+                "gram": "Village A", "mobile": "9000000001", "asha": "ASHA-A",
+                "member": "M-A1", "member_name": "Member A", "date_of_birth": "1990-01-01",
+                "gender": "F", "pregnancy_status": "0", "edd_date": "", "anc_visits": "",
+                "risk_factors": "", "chronic_conditions": "", "anc_due_date": "",
+                "pnc_date": "", "immunization_due_date": "", "vaccine_due": "",
+                "ncd_due_date": "", "ncd": "",
+            },
+        ],
+    )
+    result = validate_register_csv(csv_path)
+    assert result["ok"] is False
+    assert any("duplicate member_id" in error for error in result["errors"])
+
+
+def test_validate_detects_bad_date(tmp_path: Path) -> None:
+    csv_path = _write_alias_csv(
+        tmp_path / "bad-date.csv",
+        [
+            {
+                "snapshot_date": "2026-12-03", "hh_id": "HH-A1", "head": "Head A",
+                "gram": "Village A", "mobile": "9000000001", "asha": "ASHA-A",
+                "member": "M-A1", "member_name": "Member A", "date_of_birth": "2026-13-40",
+                "gender": "F", "pregnancy_status": "0", "edd_date": "", "anc_visits": "",
+                "risk_factors": "", "chronic_conditions": "", "anc_due_date": "",
+                "pnc_date": "", "immunization_due_date": "", "vaccine_due": "",
+                "ncd_due_date": "", "ncd": "",
+            }
+        ],
+    )
+    result = validate_register_csv(csv_path)
+    assert result["ok"] is False
+    assert any("dob" in error for error in result["errors"])

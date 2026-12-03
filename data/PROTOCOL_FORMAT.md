@@ -60,3 +60,14 @@ python -m app.cli_or_ui ingest --db arogya.db --register data/sample_register.cs
 
 The command rebuilds the FTS5 table and all embeddings from scratch and records
 a corpus SHA, so a stale index is easy to detect.
+
+## Validate before ingesting
+
+Run `python scripts/validate_protocols.py` after editing the corpus. It checks:
+
+- every heading uses the `SECTION-ID Title` form;
+- section IDs are unique;
+- every `protocol_section` in `config/danger_signs.json` exists in the corpus;
+- no section is empty.
+
+The command exits non-zero on an error, so it can run in CI before `make ingest`.

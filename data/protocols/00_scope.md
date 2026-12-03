@@ -22,3 +22,10 @@ If no stored section matches the question, the assistant must say that the proto
 When any danger sign is present, refer the woman, newborn or child to the nearest PHC or First Referral Unit immediately. Call 108 for transport. Do not wait for a model response and do not start a new treatment at home. Give only the pre-referral first care allowed in this protocol, keep the patient warm, and accompany the family when possible.
 
 Record the referral in the mother and child protection card. If the phone has no signal, write the referral SMS into the offline outbox; it is sent automatically when 2G returns. A referral is complete only when the receiving facility confirms arrival.
+
+
+## GEN-1.4 Burns, drowning, electric shock and head injury
+
+For a burn or scald, cool the area with clean running water for at least 20 minutes, remove rings and tight clothing before swelling starts, cover with a clean dry cloth, and refer. Do not apply toothpaste, oil, ash or ice.
+
+For an electric shock, switch off the source before touching the person; do not touch a live wire. For drowning, check breathing and start rescue breathing or CPR if trained, keep the person warm, and refer. For a head injury, keep the head and neck still, watch for vomiting, drowsiness, confusion, seizures or clear fluid from the nose or ear, and refer immediately. Call 108 for any unconscious person, difficulty breathing, a large or deep burn, or a fall from height.

@@ -55,9 +55,9 @@ def config_dir_module():
     return ROOT / "config"
 
 
-def test_index_metadata(protocol_db_module) -> None:
+def test_index_metadata(protocol_db_module, protocols_dir) -> None:
     meta = index_metadata(protocol_db_module)
-    assert meta["chunk_count"] == "63"
+    assert meta["chunk_count"] == str(len(parse_protocol_dir(protocols_dir)))
     assert meta["doc_count"] == "7"
     assert meta["embedder"] == "hashing"
 
@@ -99,16 +99,17 @@ def test_every_returned_section_exists(retriever: Retriever, protocols_dir) -> N
 
 def test_rebuild_is_idempotent(tmp_path, protocols_dir) -> None:
     db = tmp_path / "rebuild.db"
+    expected = len(parse_protocol_dir(protocols_dir))
     build_index(db, protocols_dir)
     first = index_metadata(db)
     build_index(db, protocols_dir)
     second = index_metadata(db)
     assert first["corpus_sha"] == second["corpus_sha"]
-    assert second["chunk_count"] == "63"
+    assert second["chunk_count"] == str(expected)
     conn = sqlite3.connect(db)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM protocol_chunks").fetchone()[0] == 63
-        assert conn.execute("SELECT COUNT(*) FROM protocol_fts").fetchone()[0] == 63
+        assert conn.execute("SELECT COUNT(*) FROM protocol_chunks").fetchone()[0] == expected
+        assert conn.execute("SELECT COUNT(*) FROM protocol_fts").fetchone()[0] == expected
     finally:
         conn.close()
 

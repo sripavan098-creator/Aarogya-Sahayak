@@ -18,7 +18,7 @@ import sqlite3
 import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Any, Callable
 
 GSM7_BASIC = set(
     "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡"
@@ -234,9 +234,18 @@ def mark_sent(conn: sqlite3.Connection, sms_id: int) -> None:
         )
 
 
+def _deliver(sender: Any, payload: str, phone: str | None) -> None:
+    if hasattr(sender, "send"):
+        result = sender.send(payload, phone)
+        if not getattr(result, "ok", True):
+            raise RuntimeError(getattr(result, "detail", "SMS transport failed"))
+        return
+    sender(payload, phone)
+
+
 def drain(
     conn: sqlite3.Connection,
-    sender: Callable[[str, str | None], None] | None = None,
+    sender: Any | None = None,
     limit: int | None = None,
 ) -> int:
     """Send pending messages; return the number sent.
@@ -249,7 +258,7 @@ def drain(
     for row in pending(conn, limit=limit):
         try:
             if sender is not None:
-                sender(row["payload"], row["phone"])
+                _deliver(sender, row["payload"], row["phone"])
             mark_sent(conn, row["id"])
             sent += 1
         except Exception as exc:  # noqa: BLE001 - keep the message queued for retry

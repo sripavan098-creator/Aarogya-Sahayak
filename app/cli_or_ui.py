@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import register_scheduler, sms_queue
 from src.ingest_protocols import build_index, get_embedder
 from src.perf import rss_mb
+from src.sms_transport import transport_from_name
 from src.pipeline import AarogyaPipeline
 
 DEMO_QUERIES = [
@@ -143,8 +144,9 @@ def cmd_outbox(args: argparse.Namespace) -> int:
     conn.row_factory = sqlite3.Row
     try:
         if args.drain:
-            sent = sms_queue.drain(conn)
-            print(f"drained {sent} pending referral message(s)")
+            transport = transport_from_name(args.transport, args.outbox_dir)
+            sent = sms_queue.drain(conn, sender=transport)
+            print(f"drained {sent} pending referral message(s) via {transport.name}")
         if args.show:
             for row in sms_queue.pending(conn):
                 print(
@@ -266,6 +268,11 @@ def build_parser() -> argparse.ArgumentParser:
     outbox = sub.add_parser("outbox", parents=[common], help="inspect or drain the referral SMS queue")
     outbox.add_argument("--show", action="store_true")
     outbox.add_argument("--drain", action="store_true")
+    outbox.add_argument(
+        "--transport", default="dry-run", choices=["dry-run", "file", "termux"],
+        help="delivery adapter used with --drain",
+    )
+    outbox.add_argument("--outbox-dir", default=".sms_outbox", help="directory for the file transport")
     outbox.set_defaults(func=cmd_outbox)
 
     demo = sub.add_parser("demo", parents=[common], help="run the scripted offline demo")

@@ -42,3 +42,10 @@ Set one small goal at each visit instead of giving a long list. Ask the family t
 Refer a person with high blood pressure or diabetes to the PHC when the reading stays high despite treatment, when a new symptom appears, when the medicine runs out, or when a foot ulcer, chest pain, breathlessness or a suspected stroke occurs.
 
 A heart attack can present as chest pain, sweating and breathlessness; treat it as an emergency. Call 108 for chest pain, severe breathlessness, a sudden weakness of one side, difficulty speaking, or unconsciousness. Record the time the symptom started, the blood pressure or sugar reading, and the medicines the person is taking.
+
+
+## NCD-2.3 Low blood sugar and diabetic emergencies
+
+Recognise low blood sugar by sweating, shaking, hunger, confusion, drowsiness or fainting. If the person is conscious and can swallow, give sugar or glucose by mouth, recheck after 15 minutes, and give a meal. If the person is unconscious, do not give anything by mouth; place them on their side, keep the airway open and call 108.
+
+Very high blood sugar with vomiting, fast breathing, fruity breath or drowsiness is also an emergency; refer immediately. Do not change the insulin or tablet dose yourself.
