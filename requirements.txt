@@ -1,0 +1,12 @@
+# Core: the demo and test suite run with the standard library alone.
+# These packages add faster fuzzy matching and optional measurement.
+rapidfuzz>=3.0
+numpy>=1.26
+psutil>=5.9
+pytest>=8.0
+
+# Optional Round 2 runtime. Install only on the target device, because
+# llama-cpp-python compiles native code and onnxruntime is a large wheel.
+# onnxruntime>=1.18
+# tokenizers>=0.15
+# llama-cpp-python>=0.2.90

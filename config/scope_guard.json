@@ -1,0 +1,65 @@
+{
+  "version": "0.1.0",
+  "description": "Deterministic refusal rules for prescription/dose requests and clearly non-protocol questions. Runs after the danger-sign firewall so an emergency is never downgraded to a refusal.",
+  "protocol_section": "GEN-1.1",
+  "redirect": "I cannot answer this. Please refer the family to the PHC Medical Officer for a prescription or clinical decision.",
+  "rules": [
+    {
+      "id": "RX-NAMED-DRUG",
+      "label": "Dose or choice request for a named medicine",
+      "drug_terms": [
+        "amoxicillin", "amoxycillin", "azithromycin", "cefixime", "ceftriaxone", "cefotaxime",
+        "ceftazidime", "cefuroxime", "ciprofloxacin", "levofloxacin", "ofloxacin", "norfloxacin",
+        "metronidazole", "tinidazole", "doxycycline", "tetracycline", "cotrimoxazole",
+        "co-trimoxazole", "penicillin", "ampicillin", "gentamicin", "vancomycin", "meropenem",
+        "clindamycin", "erythromycin", "piperacillin", "nitrofurantoin", "ivermectin",
+        "albendazole", "paracetamol", "acetaminophen", "ibuprofen", "diclofenac", "aspirin",
+        "prednisolone", "dexamethasone", "hydrocortisone", "insulin", "metformin",
+        "glibenclamide", "amlodipine", "losartan", "enalapril", "atenolol", "nifedipine",
+        "methyldopa", "labetalol", "magnesium sulphate", "oxytocin", "misoprostol",
+        "tranexamic acid", "ondansetron", "domperidone", "ranitidine", "omeprazole",
+        "cetirizine", "chlorpheniramine", "salbutamol", "adrenaline", "atropine",
+        "diazepam", "phenytoin", "phenobarbitone", "furosemide", "spironolactone",
+        "digoxin", "warfarin", "heparin"
+      ],
+      "intent_terms": [
+        "dose", "dosage", "mg", "ml", "mcg", "how much", "how many", "kitni", "kitna",
+        "which", "what", "kaun", "kaunsa", "give", "dena", "de", "prescribe", "prescription",
+        "start", "naam", "name", "suggest", "recommend", "chahiye", "batao", "bataye"
+      ],
+      "patterns": []
+    },
+    {
+      "id": "RX-GENERIC",
+      "label": "Antibiotic, tablet, or prescription request",
+      "drug_terms": [],
+      "intent_terms": [],
+      "patterns": [
+        "\\bwhich\\b.{0,40}\\b(antibiotic|medicine|tablet|syrup|drug)\\b",
+        "\\b(antibiotic|antibiyotik|antibiotics)\\b.{0,40}\\b(give|dena|de|start|choose|kaun|which|dose|dosage|kitni|kitna|for|chahiye|batao)\\b",
+        "\\b(prescribe|prescription|prescribed)\\b",
+        "\\b(dawai|dawa|medicine)\\b.{0,20}\\b(likh|likho|likhdo|likh do|batao|suggest)\\b",
+        "\\b(tablet|tablets|goli|goliyan|syrup|injection)\\b.{0,20}\\b(kitni|kitna|dose|dosage|how many|how much)\\b",
+        "\\b(dose|dosage)\\b.{0,25}\\b(tablet|syrup|injection|medicine|drug|antibiotic)\\b",
+        "\\bhow many (tablets|doses|mg)\\b",
+        "\\bkitni (tablet|goli|dose|khurak)\\b"
+      ]
+    },
+    {
+      "id": "OFF-TOPIC",
+      "label": "Clearly non-clinical or non-protocol request",
+      "topics": [
+        "cricket", "football", "movie", "film", "song", "weather", "election", "politics",
+        "stock market", "share market", "bitcoin", "crypto", "python", "javascript", "java code",
+        "programming", "recipe", "cooking", "joke", "astrology", "horoscope", "bank loan",
+        "insurance policy", "visa", "passport", "travel booking", "exam result", "admission"
+      ],
+      "patterns": [
+        "\\bwho won\\b",
+        "\\bwhat is the (score|weather|temperature) (today|now)\\b",
+        "\\bwrite (a |me a )?(code|program|essay|poem)\\b",
+        "\\btell me a joke\\b"
+      ]
+    }
+  ]
+}
