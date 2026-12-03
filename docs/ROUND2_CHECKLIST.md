@@ -36,6 +36,7 @@ each step is a drop-in replacement, not a rewrite.
       transliteration differences, not unseen dialect.
 - [ ] Run `python -m pytest tests/test_escalation.py -q`.
 - [ ] Run the official `evaluate.py` escalation set and record the recall.
+- [ ] Run the official cases through `scripts/evaluate_cases.py --cases <file>`.
 - [ ] Treat any miss as a release blocker.
 
 ## 5. Device footprint
@@ -47,10 +48,11 @@ each step is a drop-in replacement, not a rewrite.
 
 ## 6. Android and SMS
 
-- [ ] Copy `android/` into the app project or port `SmsWorker.kt`.
-- [ ] Bundle `arogya.db` in `assets/` and copy it to `filesDir` on first run.
+- [ ] Copy `android/` into the app project or port `MainActivity.kt` and
+      `SmsWorker.kt`.
+- [ ] Run `make android-assets` to put `arogya.db` in `app/src/main/assets/`.
 - [ ] Request `SEND_SMS` at runtime.
-- [ ] Call `SmsScheduler.enqueue(context)` after a referral is queued.
+- [ ] Launch the app, tap **Install database**, then **Send pending SMS**.
 - [ ] Verify a pending row moves to `sent` when the network returns.
 - [ ] Test the file-drop transport if WorkManager should hand off to another app.
 
@@ -67,5 +69,6 @@ each step is a drop-in replacement, not a rewrite.
 - [ ] `make validate`
 - [ ] `make bench`
 - [ ] `make evaluate`
+- [ ] `make evaluate-cases`
 - [ ] Official `evaluate.py` passes.
 - [ ] Record the measured numbers in the README and the submission slide.

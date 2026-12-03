@@ -18,7 +18,8 @@ this repository's CI because there is no Android SDK in the runner.
 ## Flow
 
 1. The Python pipeline writes a referral row with `status='pending'`.
-2. The app calls `SmsScheduler.enqueue(context)`.
+2. `MainActivity` copies the bundled database and calls
+   `SmsScheduler.enqueue(context)`.
 3. WorkManager waits for `NetworkType.CONNECTED`.
 4. `SmsWorker` reads up to 20 pending rows and calls `SmsManager.sendTextMessage`.
 5. On success the row becomes `status='sent'` with `sent_at` and `attempts+1`.

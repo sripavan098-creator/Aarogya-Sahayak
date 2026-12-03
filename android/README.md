@@ -5,20 +5,23 @@ outbox. It is a sample, not part of the Python CI: the runner has no Android SDK
 
 ## Files
 
+- `app/src/main/java/org/zenith/arogya/MainActivity.kt` is the launcher. It
+  copies `assets/arogya.db` into `filesDir`, shows the pending count, requests
+  `SEND_SMS`, and queues the outbox drain.
 - `app/src/main/java/org/zenith/arogya/SmsWorker.kt` reads pending rows and sends
   them with `SmsManager`.
 - `app/src/main/java/org/zenith/arogya/SmsScheduler.kt` enqueues the worker with
   a `NetworkType.CONNECTED` constraint.
-- `app/src/main/AndroidManifest.xml` declares `SEND_SMS` and
-  `ACCESS_NETWORK_STATE`.
+- `app/src/main/AndroidManifest.xml` declares `SEND_SMS`,
+  `ACCESS_NETWORK_STATE`, and the launcher activity.
 
 ## Use
 
 1. Build `arogya.db` with `make ingest`.
-2. Copy it to `app/src/main/assets/arogya.db`.
-3. On first launch, copy the asset to `filesDir` (see `docs/ANDROID.md`).
-4. Request `SEND_SMS` at runtime.
-5. Call `SmsScheduler.enqueue(context)` after a referral is queued.
+2. Copy it to `app/src/main/assets/arogya.db` with `make android-assets`.
+3. Open `android/` in Android Studio and run the app.
+4. Tap **Install database**, then **Send pending SMS**.
+5. Grant the SMS permission when prompted.
 
 The worker processes 20 rows per run. A failed row stays `pending` with
 `last_error` and `attempts+1`; the next run retries it.

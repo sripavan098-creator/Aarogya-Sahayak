@@ -34,6 +34,8 @@ jobs:
         run: python -m app.cli_or_ui bench --db arogya.db --iterations 20 --assert
       - name: Local acceptance harness
         run: python scripts/evaluate_local.py --db arogya.db --iterations 10
+      - name: Case-file adapter
+        run: python scripts/evaluate_cases.py --cases data/sample_cases.jsonl --db arogya.db
 
   package:
     runs-on: ubuntu-latest

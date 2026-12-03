@@ -26,6 +26,7 @@ queues a compact referral SMS until 2G returns.
 | Register import | Alias-aware CSV loader with date coercion and validation |
 | SMS delivery | Dry-run, file-drop for Android WorkManager, or Termux |
 | Voice (optional) | whisper.cpp speech-to-text and Piper text-to-speech |
+| Case-file evaluation | JSON/JSONL adapter checks action, section and citation |
 
 ## Architecture
 
@@ -101,6 +102,7 @@ python tests/benchmark_footprint.py --db arogya.db --iterations 50 --assert
 
 # Local acceptance harness and shortcuts
 python scripts/evaluate_local.py --db arogya.db --iterations 20
+make evaluate-cases
 make help
 ```
 
@@ -183,9 +185,11 @@ REF|HH-0447|MAT|VAG BLEED DURING PREG OR AFTER DELIVERY|20261203T0930Z
   `python scripts/voice_demo.py --audio clip.wav --stt-model models/ggml-base.bin`
   transcribes, runs the same safety gate and RAG pipeline, and optionally writes
   a spoken answer. See `docs/VOICE.md`.
-- **Android.** `android/` contains a WorkManager worker that drains the same
-  `sms_outbox` when connectivity returns. It is a sample and is not compiled in
-  this repository's CI. See `docs/ANDROID.md`.
+- **Android.** `android/` contains a launchable sample with a WorkManager worker
+  that drains the same `sms_outbox` when connectivity returns. Run
+  `make android-assets` to copy the database into the app assets, then open
+  `android/` in Android Studio. It is a sample and is not compiled in this
+  repository's CI. See `docs/ANDROID.md`.
 
 ## Round 2 swap-in
 
@@ -237,7 +241,16 @@ REF|HH-0447|MAT|VAG BLEED DURING PREG OR AFTER DELIVERY|20261203T0930Z
    `action`, `text`, `citations`, `rule_id`, `protocol_section`, `sms`,
    `latency_ms` and a per-stage `timings` dict. `to_dict()` is JSON-safe, so an
    `evaluate.py` harness can call it directly and check escalation recall,
-   citation format and refusal behaviour.
+   citation format and refusal behaviour. The bundled adapter runs a JSON or
+   JSONL case file through the same pipeline:
+
+   ```bash
+   python scripts/evaluate_cases.py --cases data/sample_cases.jsonl --db arogya.db
+   ```
+
+   Each case has `query`, `expected_action`, and optional `expected_section`,
+   `household_id` and `label`. The adapter checks action, section, citation and
+   footprint thresholds, then exits non-zero on a failure.
 
 6. **Voice and Android.** Add the whisper.cpp/Piper models and the Android
    module. See `docs/VOICE.md` and `docs/ANDROID.md`.
@@ -256,6 +269,7 @@ REF|HH-0447|MAT|VAG BLEED DURING PREG OR AFTER DELIVERY|20261203T0930Z
 | SMS transports | Dry-run, file-drop, Termux | `tests/test_sms_transport.py` |
 | Voice (optional) | whisper.cpp + Piper adapters | `tests/test_voice.py` |
 | Android | WorkManager sample | `android/`, `docs/ANDROID.md` |
+| Case-file evaluation | JSON/JSONL action/section/citation adapter | `scripts/evaluate_cases.py`, `tests/test_evaluate_cases.py` |
 | Corpus/register validation | `scripts/validate_protocols.py`, `scripts/validate_register.py` | CI |
 | End-to-end acceptance | `scripts/evaluate_local.py` | recall, refusal, citations, latency, RSS |
 
@@ -267,9 +281,9 @@ data/          placeholder protocols, protocol-format guide, synthetic register
 src/           safety gate, ingestion, retriever, generator, scheduler, SMS,
                transports, voice, pipeline
 app/           offline CLI demo with airplane-mode HUD
-scripts/       acceptance harness, protocol/register validators, voice demo
+scripts/       acceptance harness, case adapter, validators, voice demo
 tests/         recall, retrieval, generator, scheduler, SMS, voice, validators,
-               benchmark
+               case adapter, benchmark
 android/       WorkManager sample for the shared outbox
 docs/          Round 2 checklist, Android and voice integration notes
 .github/       CI: tests, validators, footprint gate, acceptance harness, packaging
@@ -280,8 +294,9 @@ docs/          Round 2 checklist, Android and voice integration notes
 `.github/workflows/ci.yml` runs on every push and pull request. It installs the
 core dependencies, validates the corpus and register, byte-compiles the
 packages, runs the full suite on Python 3.11, 3.12 and 3.13, builds the demo
-index, enforces the footprint thresholds, runs the acceptance harness, and
-installs the package to check the `arogya` console script.
+index, enforces the footprint thresholds, runs the acceptance harness and the
+case-file adapter, and installs the package to check the `arogya` console
+script.
 
 ## Limitations
 

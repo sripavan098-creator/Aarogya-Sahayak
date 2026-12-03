@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Arogya Sahayak</string>
+    <string name="install_db">Install database</string>
+    <string name="send_sms">Send pending SMS</string>
+    <string name="db_missing">Missing asset: put arogya.db in app/src/main/assets/</string>
+    <string name="db_ready">Database ready: %1$d pending referral(s)</string>
+    <string name="db_no_outbox">Database ready; outbox table not found</string>
+    <string name="sms_queued">SMS drain queued; it runs when a network is available</string>
 </resources>
