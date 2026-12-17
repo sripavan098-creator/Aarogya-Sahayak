@@ -9,7 +9,7 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from normalizer import TextNormalizer
+from normalizer import TextNormalizer, phonetic_collapse
 
 
 @dataclass
@@ -24,10 +24,22 @@ class GateResult:
 class SafetyAndScopeGate:
     """Runs deterministic ESC-1..6 and SCP-1.2 checks before retrieval or LLM generation."""
 
+    _NEGATION_RE = re.compile(r"\b(?:nahi|nahin|na|not|no|without|bina)\b")
+
     def __init__(self, safety_path: Path, scope_path: Path, normalizer: TextNormalizer):
         self.safety = json.loads(Path(safety_path).read_text(encoding="utf-8"))
         self.scope = json.loads(Path(scope_path).read_text(encoding="utf-8"))
         self.normalizer = normalizer
+
+    def _is_negated(self, low: str, match_start: int, match_end: int) -> bool:
+        """Return True if a negation word appears right after/before the matched symptom."""
+        after = low[match_end : match_end + 25]
+        before = low[max(0, match_start - 18) : match_start]
+        if re.match(r"^\s*(?:nahi|nahin|na)\b", after):
+            return True
+        if re.search(r"\b(?:no|not|without|bina)\s+$", before):
+            return True
+        return False
 
     def _check_numeric(self, check_name: str, low: str) -> bool:
         if check_name == "fever_days_gt_7":
@@ -79,14 +91,16 @@ class SafetyAndScopeGate:
             excl = rule.get("exclude_if", [])
             if excl and any(e in low for e in excl):
                 continue
-            if any(re.search(p, low) for p in rule.get("patterns", [])):
-                return GateResult(
-                    escalate=True,
-                    refused=False,
-                    section_id=rule["section"],
-                    message=self.safety["referral_prefix"] + rule["message"],
-                    rule_id=rule["id"],
-                )
+            for p in rule.get("patterns", []):
+                m = re.search(p, low)
+                if m and not self._is_negated(low, m.start(), m.end()):
+                    return GateResult(
+                        escalate=True,
+                        refused=False,
+                        section_id=rule["section"],
+                        message=self.safety["referral_prefix"] + rule["message"],
+                        rule_id=rule["id"],
+                    )
 
         for nrule in self.safety.get("numeric_rules", []):
             if self._check_numeric(nrule["check"], low):
@@ -98,13 +112,17 @@ class SafetyAndScopeGate:
                     rule_id=nrule["id"],
                 )
 
-        # 1b. RapidFuzz typo-resilient danger token check (e.g. 'bleedng', 'jhatkey', 'raktam')
+        # 1b. RapidFuzz + phonetic-collapse typo-resilient danger token check
         thresh = int(self.safety.get("fuzzy_threshold", 88))
-        words = [w for w in re.findall(r"[a-z]{5,}", low)]
+        word_matches = [m for m in re.finditer(r"[a-z]{5,}", low)]
         for ft in self.safety.get("fuzzy_danger_tokens", []):
             target = ft["token"]
-            for w in words:
-                if fuzz.ratio(w, target) >= thresh:
+            target_p = phonetic_collapse(target)
+            for wm in word_matches:
+                w = wm.group(0)
+                if self._is_negated(low, wm.start(), wm.end()):
+                    continue
+                if fuzz.ratio(w, target) >= thresh or fuzz.ratio(phonetic_collapse(w), target_p) >= thresh:
                     return GateResult(
                         escalate=True,
                         refused=False,

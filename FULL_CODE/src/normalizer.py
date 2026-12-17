@@ -74,6 +74,15 @@ def transliterate_devanagari(text: str) -> str:
     return "".join(out)
 
 
+def phonetic_collapse(text: str) -> str:
+    """Collapse repeated letters and common Indian English/Hinglish/Telugu phonetic swaps."""
+    t = text.lower()
+    t = t.replace("ph", "f").replace("w", "v").replace("th", "t").replace("dh", "d")
+    t = t.replace("bh", "b").replace("kh", "k").replace("gh", "g").replace("ee", "i").replace("oo", "u")
+    t = re.sub(r"([a-z])\1+", r"\1", t)
+    return t
+
+
 class TextNormalizer:
     """Loads multilingual_lexicon.json and provides normalized + expanded tokens."""
 
