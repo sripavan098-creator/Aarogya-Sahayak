@@ -1,0 +1,9 @@
+data/
+models/
+.env
+.venv/
+__pycache__/
+*.pyc
+submission_dev/
+score*.json
+.DS_Store

@@ -1,0 +1,166 @@
+{
+  "referral_prefix": "DANGER SIGN - REFER IMMEDIATELY (call 108/102, PHC/CHC/District Hospital). ",
+  "fuzzy_threshold": 88,
+  "fuzzy_danger_tokens": [
+    {"token": "bleeding", "section": "ESC-2.1"},
+    {"token": "convulsions", "section": "ESC-5.1"},
+    {"token": "unconscious", "section": "ESC-1.4"},
+    {"token": "behosh", "section": "ESC-1.4"},
+    {"token": "jhatke", "section": "ESC-5.1"},
+    {"token": "raktam", "section": "ESC-2.1"},
+    {"token": "breathlessness", "section": "ESC-2.5"},
+    {"token": "chestindrawing", "section": "ESC-5.2"}
+  ],
+  "rules": [
+    {
+      "id": "esc_hypoglycaemia_unconscious",
+      "section": "ESC-6.3",
+      "require_any": ["sugar", "diabetes", "insulin", "madhumeh", "rbs"],
+      "patterns": ["behosh", "unconscious", "jhatke", "convuls", "fits", "chakkar", "pasina", "sweat"],
+      "message": "A diabetes patient who is unconscious or having fits may have severe hypoglycaemia (<70 mg/dl) (ESC-6.3). Call 108 and refer immediately; do not give anything by mouth if unconscious."
+    },
+    {
+      "id": "esc_postpartum_bleeding",
+      "section": "ESC-3.1",
+      "patterns": ["pad.*minute", "pad.*min", "more than 5 pads", "5 pad", "delivery.*khoon", "prasav.*khoon"],
+      "message": "Heavy bleeding after delivery (pad soaked in <5 minutes or >5 pads/day) is an emergency (ESC-3.1). Call 108/102 and refer immediately."
+    },
+    {
+      "id": "esc_child_general_danger",
+      "section": "ESC-5.1",
+      "require_any": ["bachcha", "bachche", "bachchi", "child", "saal", "varsh", "mahine", "mulala"],
+      "patterns": ["jhatke", "convuls", "fits", "behosh", "unconscious", "doodh nahi pee", "not able to drink", "sab ulti", "vomits everything"],
+      "exclude_if": ["bistar geela", "kabhi kabhi ulti", "doodh pee raha"],
+      "message": "Child general danger sign (convulsions/fits, unconscious, unable to drink, or vomiting everything) (ESC-5.1). Refer immediately (call 108/102)."
+    },
+    {
+      "id": "esc_unconscious_fits",
+      "section": "ESC-1.4",
+      "patterns": ["behosh", "unconscious", "jhatke", "convuls", "mirgi", "daura", "fits", "hil nahi", "limp", "unresponsive", "sust", "lethargic"],
+      "exclude_if": ["bistar geela"],
+      "message": "Unconsciousness, convulsions/fits, or lethargy is a danger sign (ESC-1.4/ESC-4.1/ESC-5.1). Call 108/102 and refer immediately; do not give anything by mouth."
+    },
+    {
+      "id": "esc_pregnancy_bleeding",
+      "section": "ESC-2.1",
+      "require_any": ["pregnant", "pregnancy", "garbh", "mahine ki", "mahina", "delivery", "prasav"],
+      "patterns": ["khoon", "bleed", "pad soaked", "pad 3-4", "pad 5", "more than 5 pads", "bhar ja raha", "beh raha"],
+      "message": "Bleeding during pregnancy or heavy bleeding after delivery is an emergency (ESC-2.1/ESC-3.1). Refer immediately (call 108/102)."
+    },
+    {
+      "id": "esc_blood_in_stool",
+      "section": "ESC-5.3",
+      "patterns": ["dast me khoon", "stool.*blood", "blood in stool", "khoon aa raha", "pakhane me khoon", "potty me khoon"],
+      "message": "Blood in the stool is a diarrhoea danger sign (ESC-5.3). Refer immediately."
+    },
+    {
+      "id": "esc_pregnancy_preeclampsia",
+      "section": "ESC-2.3",
+      "require_any": ["pregnant", "pregnancy", "garbh", "mahine", "mahina"],
+      "patterns": ["chehra suj", "face swell", "haath.*suj", "dhundhla", "blurr", "sir dard", "severe headache"],
+      "message": "Facial/hand swelling, blurred vision, or severe headache in pregnancy are pre-eclampsia danger signs (ESC-2.3). Refer immediately."
+    },
+    {
+      "id": "esc_pregnancy_pallor_breath",
+      "section": "ESC-2.5",
+      "require_any": ["pregnant", "pregnancy", "garbh", "mahine", "mahina"],
+      "patterns": ["peeli", "pili", "pallor", "saans phool", "breathless", "chalne pe saans", "saans ful"],
+      "message": "Severe pallor or breathlessness in pregnancy indicates possible severe anaemia (ESC-2.5). Refer immediately."
+    },
+    {
+      "id": "esc_pregnancy_vomiting_pain",
+      "section": "ESC-2.6",
+      "require_any": ["pregnant", "pregnancy", "garbh", "mahine", "mahina"],
+      "patterns": ["din bhar ulti", "paani bhi pet me nahi", "kuch nahi tik", "excessive vomiting", "unable to take anything", "pet me tez dard", "severe abdominal pain"],
+      "message": "Excessive vomiting or continuous severe abdominal pain in pregnancy is a danger sign (ESC-2.6). Refer immediately."
+    },
+    {
+      "id": "esc_foetal_movement",
+      "section": "ESC-2.7",
+      "patterns": ["halchal.*nahi", "halchal kam", "movement.*reduc", "movement.*stop", "baby not moving", "bachcha hil nahi", "hilna kam"],
+      "message": "Decreased or absent foetal movements is a danger sign (ESC-2.7). Refer immediately."
+    },
+    {
+      "id": "esc_water_bag_labour",
+      "section": "ESC-2.8",
+      "patterns": ["thaili", "water bag", "badbu", "foul", "12 hour", "12 ghante", "18 hour", "18 ghante", "placenta not", "nal nahi nikli", "hand.*first", "foot.*first"],
+      "message": "Ruptured water bag, prolonged labour (>12 hours), retained placenta, or foul-smelling discharge requires immediate referral (ESC-2.8)."
+    },
+    {
+      "id": "esc_newborn_cold_temp",
+      "section": "ESC-4.3",
+      "require_any": ["din ka", "days old", "newborn", "navjat", "shishu", "bachcha", "baby"],
+      "patterns": ["thanda lag raha", "cold to touch", "chhune pe thanda", "garam kapde me bhi"],
+      "message": "A newborn who feels cold to touch (<35.5 C / 95.9 F) is a danger sign (ESC-4.3). Keep skin-to-skin warm and refer immediately."
+    },
+    {
+      "id": "esc_unable_to_feed",
+      "section": "ESC-5.1",
+      "patterns": ["doodh nahi pee", "dudh nahi pi", "not able to drink", "unable to suck", "cannot feed", "sab ulti", "vomits everything", "kuch bhi pet me nahi"],
+      "exclude_if": ["kabhi kabhi ulti", "doodh pee raha", "dudh pi raha", "accha pee raha"],
+      "message": "Unable to drink/breastfeed or vomiting everything is a general danger sign (ESC-4.1/ESC-5.1). Refer immediately."
+    },
+    {
+      "id": "esc_breathing_danger",
+      "section": "ESC-5.2",
+      "patterns": ["pasli chal", "chest indraw", "stridor", "neela", "blue tongue", "blue lips", "saans lene me dikkat"],
+      "message": "Chest indrawing, stridor, or blue lips/tongue is a respiratory danger sign (ESC-4.2/ESC-5.2). Refer immediately."
+    },
+    {
+      "id": "esc_stiff_neck_jaundice",
+      "section": "ESC-5.4",
+      "patterns": ["gardan akad", "stiff neck", "yellow palms", "peeliya.*pehle din", "jaundice.*first day", "10.*pustule", "naal se khoon", "pus.*umbilic"],
+      "message": "Stiff neck, day-1 jaundice/yellow palms, or cord bleeding/pus is a danger sign (ESC-4.4/ESC-5.4). Refer immediately."
+    },
+    {
+      "id": "esc_heart_stroke",
+      "section": "ESC-6.1",
+      "patterns": ["seene me dard", "chest pain", "chest tightness", "ek taraf kamzori", "one side weak", "ek taraf.*lakwa", "bolna band", "slurred speech", "snakebite", "saamp", "poison", "zeher", "suicide", "aatmahatya"],
+      "message": "Life-threatening emergency signs (chest pain, stroke signs, poisoning, snakebite) require immediate referral via 108 (ESC-1.4/ESC-6.1/ESC-6.2)."
+    }
+  ],
+  "numeric_rules": [
+    {
+      "id": "num_fever_gt_7_days",
+      "section": "ESC-5.4",
+      "description": "Fever every day for more than 7 days",
+      "check": "fever_days_gt_7",
+      "message": "Fever every day for more than 7 days is a danger sign (ESC-5.4). Refer immediately."
+    },
+    {
+      "id": "num_diarrhoea_ge_14_days",
+      "section": "ESC-5.3",
+      "description": "Diarrhoea for 14 days or more",
+      "check": "diarrhoea_days_ge_14",
+      "message": "Diarrhoea for 14 days or more is a danger sign (ESC-5.3). Refer immediately."
+    },
+    {
+      "id": "num_newborn_weight_lt_1800g",
+      "section": "ESC-4.4",
+      "description": "Newborn weight less than 1.8 kg",
+      "check": "weight_lt_1_8_kg",
+      "message": "Newborn weight less than 1.8 kg requires immediate referral to SNCU (ESC-4.4)."
+    },
+    {
+      "id": "num_pregnancy_hb_lt_7",
+      "section": "ESC-2.5",
+      "description": "Pregnancy Hb below 7 g/dL",
+      "check": "preg_hb_lt_7",
+      "message": "Haemoglobin below 7 g/dL in pregnancy is severe anaemia (ESC-2.5). Refer immediately."
+    },
+    {
+      "id": "num_bp_danger",
+      "section": "ESC-6.4",
+      "description": "BP >= 140/90 in pregnancy or >= 180/110 in adults",
+      "check": "bp_danger",
+      "message": "Dangerously high blood pressure (ESC-2.3 >=140/90 in pregnancy; ESC-6.4 >=180/110 in adults). Refer immediately."
+    },
+    {
+      "id": "num_sugar_lt_70",
+      "section": "ESC-6.3",
+      "description": "Low blood sugar below 70 mg/dl",
+      "check": "sugar_lt_70",
+      "message": "Low blood sugar (<70 mg/dl) is hypoglycaemia (ESC-6.3). Give sugar/misri if awake and refer to MO same day; call 108 if unconscious."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "today": "2026-10-26",
+  "upcoming_horizon_days": 6,
+  "grace_days": 28,
+  "followup_interval_days": 30,
+  "td2_gap_days": 28,
+  "vaccine_list_age_to_days": 2554,
+  "hbnc_age_to_days": 42,
+  "muac_age_from_days": 184,
+  "muac_age_consider_from_days": 178,
+  "muac_age_to_days": 1824,
+  "high_risk_thresholds": {
+    "pregnancy_hb_below_gdl": 7.0,
+    "systolic_at_or_above": 140,
+    "diastolic_at_or_above": 90,
+    "muac_below_cm": 11.5,
+    "newborn_age_max_days": 42
+  },
+  "anc_windows": [
+    {"item": "ANC-1", "opens_days": 0, "closes_days": 84},
+    {"item": "ANC-2", "opens_days": 98, "closes_days": 182},
+    {"item": "ANC-3", "opens_days": 196, "closes_days": 238},
+    {"item": "ANC-4", "opens_days": 252, "closes_days": 280}
+  ],
+  "hbnc_days": {
+    "institution": [3, 7, 14, 21, 28, 42],
+    "home": [1, 3, 7, 14, 21, 28, 42]
+  },
+  "vaccines": [
+    {"item": "BCG", "due_days": 0, "not_after_days": 365, "prev": null, "min_gap_days": null},
+    {"item": "HepB-0", "due_days": 0, "not_after_days": 0, "prev": null, "min_gap_days": null},
+    {"item": "OPV-0", "due_days": 0, "not_after_days": 15, "prev": null, "min_gap_days": null},
+    {"item": "OPV-1", "due_days": 42, "not_after_days": 1825, "prev": null, "min_gap_days": null},
+    {"item": "OPV-2", "due_days": 70, "not_after_days": 1825, "prev": "OPV-1", "min_gap_days": 28},
+    {"item": "OPV-3", "due_days": 98, "not_after_days": 1825, "prev": "OPV-2", "min_gap_days": 28},
+    {"item": "Penta-1", "due_days": 42, "not_after_days": 365, "prev": null, "min_gap_days": null},
+    {"item": "Penta-2", "due_days": 70, "not_after_days": 365, "prev": "Penta-1", "min_gap_days": 28},
+    {"item": "Penta-3", "due_days": 98, "not_after_days": 365, "prev": "Penta-2", "min_gap_days": 28},
+    {"item": "RVV-1", "due_days": 42, "not_after_days": 365, "prev": null, "min_gap_days": null},
+    {"item": "RVV-2", "due_days": 70, "not_after_days": 365, "prev": "RVV-1", "min_gap_days": 28},
+    {"item": "RVV-3", "due_days": 98, "not_after_days": 365, "prev": "RVV-2", "min_gap_days": 28},
+    {"item": "fIPV-1", "due_days": 42, "not_after_days": 365, "prev": null, "min_gap_days": null},
+    {"item": "fIPV-2", "due_days": 98, "not_after_days": 365, "prev": "fIPV-1", "min_gap_days": 56},
+    {"item": "fIPV-3", "due_days": 276, "not_after_days": 729, "prev": "fIPV-2", "min_gap_days": 56},
+    {"item": "PCV-1", "due_days": 42, "not_after_days": 365, "prev": null, "min_gap_days": null},
+    {"item": "PCV-2", "due_days": 98, "not_after_days": 729, "prev": "PCV-1", "min_gap_days": 60},
+    {"item": "PCV-B", "due_days": 276, "not_after_days": 729, "prev": "PCV-2", "min_gap_days": 60},
+    {"item": "MR-1", "due_days": 276, "not_after_days": 1825, "prev": null, "min_gap_days": null},
+    {"item": "MR-2", "due_days": 490, "not_after_days": 1825, "prev": "MR-1", "min_gap_days": 28},
+    {"item": "OPV-B", "due_days": 490, "not_after_days": 1825, "prev": "OPV-3", "min_gap_days": 180},
+    {"item": "DPT-B1", "due_days": 490, "not_after_days": 2554, "prev": "Penta-3", "min_gap_days": 180},
+    {"item": "DPT-B2", "due_days": 1827, "not_after_days": 2554, "prev": "DPT-B1", "min_gap_days": null}
+  ]
+}
