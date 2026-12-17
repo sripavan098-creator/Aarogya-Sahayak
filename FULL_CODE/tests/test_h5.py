@@ -103,6 +103,14 @@ class TestAarogyaSahayak(unittest.TestCase):
         pack = build_morning_field_pack(vl, H5_DATA / "household_register.csv", self.assistant.retriever)
         self.assertEqual(pack["total_priority_1_2_visits"], 1)
 
+    def test_negated_danger_sign_not_escalated(self) -> None:
+        res = self.assistant.answer("T-9", "bleeding nahi ho rahi, sirf normal ANC checkup kab karana hai?")
+        self.assertFalse(res["escalate"])
+
+    def test_dual_emergency_and_devanagari_digits(self) -> None:
+        res = self.assistant.answer("T-10", "८ महीने प्रेग्नेंट है और ब्लीडिंग हो रही है, बच्चे का टीका भी बाकी है")
+        self.assertTrue(res["escalate"])
+
     def test_submission_test_files_valid(self) -> None:
         sub = ROOT / "submission"
         if not (sub / "H5_answers.jsonl").exists():

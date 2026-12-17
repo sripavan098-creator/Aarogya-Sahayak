@@ -274,3 +274,14 @@ class VisitScheduler:
         if not df.empty:
             df = df.sort_values(["priority", "member_id", "due_item"]).reset_index(drop=True)
         return df
+
+
+def missed_critical_rollup(visit_df: pd.DataFrame, register_df: pd.DataFrame) -> pd.DataFrame:
+    """End-of-day Priority 1 rollup for ANM supervisor."""
+    if visit_df.empty:
+        return visit_df
+    p1 = visit_df[visit_df["priority"].astype(int) == 1].copy()
+    if p1.empty:
+        return p1
+    meta = register_df[["member_id", "household_id", "village", "asha_id", "name"]].drop_duplicates("member_id")
+    return p1.merge(meta, on="member_id", how="left").sort_values(["village", "asha_id", "household_id"])
