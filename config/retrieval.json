@@ -1,0 +1,101 @@
+{
+  "version": "0.1.0",
+  "description": "Hybrid retrieval settings. Weights and the 0.42 abstention threshold are the competition defaults for the official dense embedder. The dependency-free hashing embedder ships with a calibrated profile so the demo behaves the same way before the Round 2 model is dropped in.",
+  "bm25_weight": 0.45,
+  "dense_weight": 0.55,
+  "top_k": 5,
+  "candidate_pool": 60,
+  "abstain_threshold": 0.42,
+  "min_dense": 0.15,
+  "profiles": {
+    "hashing": {
+      "abstain_threshold": 0.3,
+      "min_dense": 0.05
+    },
+    "onnx": {
+      "abstain_threshold": 0.42,
+      "min_dense": 0.15,
+      "require_vocab_overlap": false
+    }
+  },
+  "citation_format": "[Protocol \u00a7{section_id}]",
+  "max_answer_sentences": 3,
+  "require_vocab_overlap": true,
+  "query_expansions": {
+    "anc": [
+      "antenatal"
+    ],
+    "pnc": [
+      "postnatal"
+    ],
+    "imm": [
+      "immunization"
+    ],
+    "ifa": [
+      "iron",
+      "folic",
+      "acid"
+    ],
+    "htn": [
+      "hypertension"
+    ],
+    "dm": [
+      "diabetes"
+    ],
+    "bp": [
+      "blood",
+      "pressure"
+    ],
+    "pregnancy": [
+      "antenatal",
+      "maternal"
+    ],
+    "pregnant": [
+      "antenatal",
+      "maternal"
+    ],
+    "heart attack": [
+      "chest",
+      "pain"
+    ],
+    "sugar": [
+      "diabetes",
+      "blood",
+      "sugar"
+    ],
+    "loose motion": [
+      "diarrhea"
+    ],
+    "delivery": [
+      "birth"
+    ],
+    "baby": [
+      "newborn",
+      "infant"
+    ],
+    "ors": [
+      "oral",
+      "rehydration"
+    ],
+    "dehydration": [
+      "oral",
+      "rehydration",
+      "ors"
+    ],
+    "pneumonia": [
+      "breathing",
+      "chest",
+      "indrawing"
+    ],
+    "anemia": [
+      "iron",
+      "folic",
+      "acid"
+    ],
+    "anaemia": [
+      "iron",
+      "folic",
+      "acid"
+    ]
+  }
+}

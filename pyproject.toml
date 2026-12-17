@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arogya-sahayak-offline"
+version = "0.1.0"
+description = "Offline, safety-gated protocol assistant for ASHA, ANM and MPW health workers"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Team Aarogya Sahayak" }]
+keywords = ["offline", "healthcare", "asha", "protocol", "rag", "safety"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.optional-dependencies]
+core = ["rapidfuzz>=3.0", "numpy>=1.26", "psutil>=5.9"]
+onnx = ["onnxruntime>=1.18", "tokenizers>=0.15"]
+llama = ["llama-cpp-python>=0.2.90"]
+dev = ["pytest>=8.0", "rapidfuzz>=3.0", "numpy>=1.26", "psutil>=5.9"]
+
+[project.scripts]
+arogya = "app.cli_or_ui:main"
+
+[project.urls]
+Repository = "https://github.com/sripavan098-creator/Aarogya-Sahayak"
+
+[tool.setuptools]
+packages = ["src", "app"]

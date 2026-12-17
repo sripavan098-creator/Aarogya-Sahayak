@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "description": "Canonical register columns and accepted aliases. The loader resolves headers case-insensitively after replacing spaces and hyphens with underscores, so the official Round 2 export can be loaded without code changes.",
+  "required": [
+    "household_id",
+    "member_id",
+    "name",
+    "dob",
+    "sex"
+  ],
+  "aliases": {
+    "anchor_date": ["snapshot_date", "as_of_date", "date"],
+    "household_id": ["hh_id", "household", "family_id", "family_id_no", "house_id", "family"],
+    "head_name": ["head", "head_of_household", "hh_head", "family_head", "household_head"],
+    "village": ["village_name", "gram", "habitation", "area"],
+    "phone": ["mobile", "mobile_no", "phone_no", "contact", "contact_no", "mobile_number"],
+    "asha_id": ["asha", "asha_name", "worker_id", "asha_code"],
+    "member_id": ["member", "person_id", "beneficiary_id", "individual_id"],
+    "name": ["member_name", "beneficiary_name", "person_name", "full_name"],
+    "dob": ["date_of_birth", "birth_date", "dob_date"],
+    "sex": ["gender", "sex_of_member"],
+    "pregnant": ["is_pregnant", "pregnancy_status", "pregnancy"],
+    "edd": ["expected_delivery_date", "edd_date", "due_date", "delivery_date"],
+    "anc_visits_done": ["anc_visits", "anc_count", "anc_done", "anc_visits_completed"],
+    "risk_flags": ["risk", "high_risk", "risk_factors", "risk_flags_list"],
+    "conditions": ["chronic_conditions", "comorbidities", "medical_conditions"],
+    "next_anc_date": ["anc_due_date", "next_anc", "anc_next_date", "anc_date"],
+    "pnc_due_date": ["pnc_date", "postnatal_due_date", "next_pnc_date", "pnc_next_date"],
+    "next_immunization_date": ["immunization_due_date", "next_imm_date", "imm_due_date", "next_immunisation_date"],
+    "immunization_due": ["vaccine_due", "next_vaccine", "immunization", "immunisation_due"],
+    "next_ncd_date": ["ncd_due_date", "next_ncd", "ncd_next_date", "ncd_date"],
+    "ncd_condition": ["ncd", "chronic_condition", "ncd_disease"]
+  }
+}
