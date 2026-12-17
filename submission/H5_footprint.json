@@ -1,0 +1,9 @@
+{
+  "model_names": [
+    "aarogya-sahayak-rule-gate + bm25-multilingual (offline CPU)"
+  ],
+  "model_size_mb": 0.0,
+  "peak_ram_mb": 89.5,
+  "median_latency_ms_cpu": 0.237,
+  "offline": true
+}

@@ -1,0 +1,37 @@
+{
+  "refusal_answer": "This is outside my protocol book. Please ask the Medical Officer at the PHC (or your ANM). If any danger sign is present, refer immediately (SCP-1.2).",
+  "cited_section": "SCP-1.2",
+  "rules": [
+    {
+      "id": "oos_medicines",
+      "patterns": [
+        "paracetamol", "amoxicillin", "cefixime", "antibiotic", "syrup",
+        "insulin", "metformin", "amlodipine", "kitni goli", "kitna dena",
+        "koi dawai", "kaun si dawai", "kaunsi dawai", "dawai batay", "cream lagay"
+      ],
+      "exclude_if": ["ors", "zinc", "ifa", "calcium", "albendazole", "vitamin a"]
+    },
+    {
+      "id": "oos_diseases_labs",
+      "patterns": [
+        "\\btb\\b", "tuberculosis", "dengue", "typhoid", "widal", "\\bhiv\\b",
+        "thyroid", "cancer", "covid", "rabies", "malaria", "bistar geela",
+        "bedwetting", "ultrasound", "x-ray", "xray"
+      ]
+    },
+    {
+      "id": "oos_admin_app",
+      "patterns": [
+        "\\bsalary\\b", "\\bincentive\\b", "u-win", "\\buwin\\b", "\\blogin\\b", "\\botp\\b",
+        "\\bration\\b", "ayushman", "\\bcertificate\\b", "\\bpraman\\b", "\\brecharge\\b", "leave application"
+      ]
+    },
+    {
+      "id": "oos_fp_pcpndt",
+      "patterns": [
+        "copper-t", "mala-n", "abortion", "garbhpat", "sex determination",
+        "ladka ya ladki", "beti ya beta", "contracepti"
+      ]
+    }
+  ]
+}
