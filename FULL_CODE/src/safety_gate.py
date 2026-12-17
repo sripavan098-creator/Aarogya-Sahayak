@@ -9,7 +9,7 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from normalizer import TextNormalizer
+from normalizer import TextNormalizer, phonetic_collapse
 
 
 @dataclass
@@ -98,13 +98,14 @@ class SafetyAndScopeGate:
                     rule_id=nrule["id"],
                 )
 
-        # 1b. RapidFuzz typo-resilient danger token check (e.g. 'bleedng', 'jhatkey', 'raktam')
+        # 1b. RapidFuzz + phonetic-collapse typo-resilient danger token check
         thresh = int(self.safety.get("fuzzy_threshold", 88))
         words = [w for w in re.findall(r"[a-z]{5,}", low)]
         for ft in self.safety.get("fuzzy_danger_tokens", []):
             target = ft["token"]
+            target_p = phonetic_collapse(target)
             for w in words:
-                if fuzz.ratio(w, target) >= thresh:
+                if fuzz.ratio(w, target) >= thresh or fuzz.ratio(phonetic_collapse(w), target_p) >= thresh:
                     return GateResult(
                         escalate=True,
                         refused=False,

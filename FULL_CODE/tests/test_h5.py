@@ -16,7 +16,10 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from assistant import AarogyaSahayakAssistant  # noqa: E402
-from sms_queue import OfflineSMSQueue, format_referral_sms  # noqa: E402
+from field_pack import build_morning_field_pack  # noqa: E402
+from normalizer import phonetic_collapse  # noqa: E402
+from slm_client import verify_grounded_citations  # noqa: E402
+from sms_queue import OfflineSMSQueue, format_referral_sms, pack_2g_sms, verify_2g_sms  # noqa: E402
 from sqlite_store import SQLiteProtocolStore  # noqa: E402
 
 
@@ -76,6 +79,29 @@ class TestAarogyaSahayak(unittest.TestCase):
             self.assertEqual(len(q.list_pending()), 1)
             self.assertEqual(q.flush_when_connected(), 1)
             store.close()
+
+    def test_telugu_and_phonetic_collapse(self) -> None:
+        self.assertEqual(phonetic_collapse("bleeeeding"), phonetic_collapse("bleeding"))
+        res = self.assistant.answer("T-8", "garbhvati ko netturu aur murcha aa raha hai")
+        self.assertTrue(res["escalate"])
+
+    def test_2g_sms_checksum_and_idempotency(self) -> None:
+        pkt = pack_2g_sms("HH-142", "ANC-4.1", "BLEEDING+BP", "34WK")
+        self.assertLessEqual(len(pkt), 160)
+        self.assertTrue(verify_2g_sms(pkt))
+        self.assertFalse(verify_2g_sms(pkt[:-1] + ("0" if pkt[-1] != "0" else "1")))
+
+    def test_citation_lock_and_field_pack(self) -> None:
+        valid = set(self.assistant.retriever.sections.keys())
+        ok, _ = verify_grounded_citations("Refer immediately (ESC-2.1).", valid)
+        self.assertTrue(ok)
+        bad, _ = verify_grounded_citations("Give medicine (FAKE-9.9).", valid)
+        self.assertFalse(bad)
+
+        import pandas as pd
+        vl = pd.DataFrame([{"member_id": "M-HVKXHGUI", "due_item": "ANC-3", "priority": 1}])
+        pack = build_morning_field_pack(vl, H5_DATA / "household_register.csv", self.assistant.retriever)
+        self.assertEqual(pack["total_priority_1_2_visits"], 1)
 
     def test_submission_test_files_valid(self) -> None:
         sub = ROOT / "submission"

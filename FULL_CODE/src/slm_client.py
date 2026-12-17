@@ -5,6 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def verify_grounded_citations(answer_text: str, valid_section_ids: set[str]) -> tuple[bool, list[str]]:
+    """Zero-hallucination citation lock: verify cited [Sec] tags exist in 01..09 protocols."""
+    import re
+    found = re.findall(r"\b([A-Z]{2,4}-\d+\.\d+)\b", answer_text.upper())
+    valid = [s for s in found if s in valid_section_ids]
+    return (len(valid) > 0 and len(valid) == len(found)), valid
+
+
 class LocalSLMClient:
     """Loads a local GGUF model (e.g. Qwen2.5-0.5B-Instruct q4_k_m) if present, else returns None."""
 
